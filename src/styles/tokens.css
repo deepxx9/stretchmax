@@ -1,0 +1,123 @@
+/*
+ * StretchMax design tokens
+ * Source: UI UX Pro Max → Fitness/Gym App reasoning ("Vibrant & Block-based",
+ * energetic orange) + Neubrutalism style (hard borders, offset shadows, flat colour).
+ * Every component reads semantic tokens only — no raw hex in components.
+ */
+:root {
+  color-scheme: light;
+
+  /* Brand blocks (shared by both themes; always paired with --on-block text) */
+  --orange: #ff6b35;
+  --yellow: #ffd23f;
+  --mint: #3ddc97;
+  --blue: #5aa9f0;
+  --pink: #ff7aa8;
+  --lilac: #b8a1ff;
+  --on-block: #111111;
+
+  /* Semantic surface + text */
+  --bg: #fff3dc;
+  --bg-grid: rgba(17, 17, 17, 0.06);
+  --surface: #ffffff;
+  --surface-2: #ffe7c2;
+  --stage: #ffe7c2;
+  --ink: #111111;
+  --text: #111111;
+  --text-soft: #3d3a35;
+  --shadow-ink: #111111;
+  --primary: var(--orange);
+  --on-primary: #111111;
+  --danger: #e5383b;
+  --focus: #2563eb;
+
+  /* Figure palette */
+  --fig-outline: #111111;
+  --fig-body: #ffffff;
+  --fig-far: #d8cfc0;
+  --fig-head: #ffffff;
+  --fig-target: var(--orange);
+  --fig-ghost: rgba(17, 17, 17, 0.12);
+  --fig-mat: var(--mint);
+
+  /* Map */
+  --map-idle: #ffffff;
+  --map-idle-back: #f4ead8;
+
+  /* Type */
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+
+  /* Shape */
+  --bw: 3px;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --shadow-sm: 3px 3px 0 var(--shadow-ink);
+  --shadow: 5px 5px 0 var(--shadow-ink);
+  --shadow-lg: 8px 8px 0 var(--shadow-ink);
+
+  /* Space (8pt rhythm) */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+
+  /* Motion tokens */
+  --t-press: 90ms;
+  --t-fast: 150ms;
+  --t-med: 240ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --header-h: 68px;
+  --tabbar-h: 68px;
+  --maxw: 1180px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #121110;
+    --bg-grid: rgba(244, 237, 224, 0.05);
+    --surface: #1d1b19;
+    --surface-2: #2a2622;
+    --stage: #24211e;
+    --ink: #f4ede0;
+    --text: #f4ede0;
+    --text-soft: #c9c1b3;
+    --shadow-ink: #000000;
+    --focus: #7cb4ff;
+    --fig-outline: #0b0a09;
+    --fig-body: #f4ede0;
+    --fig-far: #a69d8e;
+    --fig-head: #f4ede0;
+    --fig-ghost: rgba(244, 237, 224, 0.14);
+    --map-idle: #2f2b27;
+    --map-idle-back: #26231f;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #121110;
+  --bg-grid: rgba(244, 237, 224, 0.05);
+  --surface: #1d1b19;
+  --surface-2: #2a2622;
+  --stage: #24211e;
+  --ink: #f4ede0;
+  --text: #f4ede0;
+  --text-soft: #c9c1b3;
+  --shadow-ink: #000000;
+  --focus: #7cb4ff;
+  --fig-outline: #0b0a09;
+  --fig-body: #f4ede0;
+  --fig-far: #a69d8e;
+  --fig-head: #f4ede0;
+  --fig-ghost: rgba(244, 237, 224, 0.14);
+  --map-idle: #2f2b27;
+  --map-idle-back: #26231f;
+}
