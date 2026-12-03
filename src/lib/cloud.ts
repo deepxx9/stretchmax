@@ -1,6 +1,9 @@
 import { createClient, type Session } from '@supabase/supabase-js'
 import { activityStore, type ActivityEntry } from './activity'
 import { getAuth, patchAuth, setAuth } from './auth'
+import { courseHooks, courseStore, mergeCourses, type Enrollment } from './courseProgress'
+import { customStore, type CustomMove } from './customMoves'
+import type { RegionId } from '../data/regions'
 
 // The anon key is designed to be public: Row Level Security (supabase/schema.sql)
 // is what restricts each user to their own rows.
@@ -35,10 +38,51 @@ async function syncAll() {
       if (upErr) throw upErr
     }
     activityStore.replace([...remote, ...missing])
+    await Promise.all([syncCourses(), loadCustom()])
     patchAuth({ syncing: false })
   } catch (e) {
     patchAuth({ syncing: false, syncError: e instanceof Error ? e.message : 'Sync failed' })
   }
+}
+
+type CourseRow = { course_id: string; started_at: string; completed: Record<number, string> }
+
+async function syncCourses() {
+  const { data, error } = await supabase.from('course_progress').select('course_id, started_at, completed')
+  if (error) throw error
+  const remote = Object.fromEntries((data as CourseRow[]).map((r) => [r.course_id, { courseId: r.course_id, startedAt: r.started_at, completed: r.completed ?? {} }]))
+  const merged = mergeCourses(courseStore.all(), remote)
+  courseStore.replace(merged)
+  const rows = Object.values(merged).map(toCourseRow)
+  if (rows.length) {
+    const { error: upErr } = await supabase.from('course_progress').upsert(rows, { onConflict: 'user_id,course_id' })
+    if (upErr) throw upErr
+  }
+}
+const toCourseRow = (e: Enrollment) => ({ course_id: e.courseId, started_at: e.startedAt, completed: e.completed, updated_at: new Date().toISOString() })
+
+type CustomRow = { id: string; name: string; region: string | null; hold: number }
+
+async function loadCustom() {
+  const { data, error } = await supabase.from('custom_moves').select('id, name, region, hold').order('created_at')
+  if (error) throw error
+  customStore.replace((data as CustomRow[]).map((r) => ({ id: r.id, name: r.name, region: r.region as RegionId | null, hold: r.hold })))
+}
+
+export async function addCustomMove(name: string, region: RegionId | null, hold: number) {
+  if (!currentUser) throw new Error('Sign in to add your own stretches.')
+  const move: CustomMove = { id: crypto.randomUUID(), name: name.trim().slice(0, 60), region, hold }
+  const { error } = await supabase.from('custom_moves').insert(move)
+  if (error) throw error
+  customStore.replace([...customStore.all(), move])
+  return move
+}
+
+export async function deleteCustomMove(id: string) {
+  if (!currentUser) return
+  const { error } = await supabase.from('custom_moves').delete().eq('id', id)
+  if (error) throw error
+  customStore.replace(customStore.all().filter((m) => m.id !== id))
 }
 
 async function loadProfile() {
@@ -49,7 +93,12 @@ async function loadProfile() {
 function applySession(session: Session | null) {
   const user = session?.user
   if (!user) {
-    if (currentUser) activityStore.replace([]) // signed out: don't leave someone's log on a shared device
+    if (currentUser) {
+      // signed out: don't leave someone's data on a shared device
+      activityStore.replace([])
+      courseStore.replace({})
+    }
+    customStore.replace([])
     currentUser = null
     setAuth({ status: 'signed-out' })
     return
@@ -79,6 +128,15 @@ export function start() {
   }
   activityStore.onClear = () => {
     if (currentUser) void supabase.from('holds').delete().eq('user_id', currentUser)
+  }
+  courseHooks.onChange = (e, courseId) => {
+    if (!currentUser) return
+    const q = e
+      ? supabase.from('course_progress').upsert(toCourseRow(e), { onConflict: 'user_id,course_id' })
+      : supabase.from('course_progress').delete().eq('course_id', courseId)
+    void q.then(({ error }) => {
+      if (error) patchAuth({ syncError: error.message })
+    })
   }
   supabase.auth.onAuthStateChange((_event, session) => applySession(session))
 }

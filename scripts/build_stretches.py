@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Build StretchMax's stretch library from free-exercise-db (public domain / Unlicense).
+Build StretchMax's stretch + exercise library from free-exercise-db (public domain / Unlicense).
 
     git clone --depth 1 https://github.com/yuhonas/free-exercise-db /tmp/fedb
     python3 scripts/build_stretches.py /tmp/fedb
@@ -24,6 +24,17 @@ OUT_JSON = ROOT / 'src' / 'data' / 'stretches.json'
 OUT_IMG = ROOT / 'public' / 'stretches'
 IMG_WIDTH = 720
 
+# Stretching-category entries that are really drills: kept, but as exercises.
+MOBILITY_DRILLS = {
+    'Ankle Circles', 'Arm Circles', 'Elbow Circles', 'Hip Circles (prone)', 'Inchworm', 'Knee Circles',
+    'Shoulder Circles', 'Standing Hip Circles', 'Wrist Circles', 'Torso Rotation', 'Front Leg Raises',
+    'Side Leg Raises', 'Rear Leg Raises', 'Superman', 'Standing Pelvic Tilt', 'Pelvic Tilt Into Bridge',
+}
+# Exercises (non-stretching categories) are included when they need little or no gear.
+EXERCISE_CATEGORIES = {'strength', 'plyometrics', 'cardio'}
+EXERCISE_EQUIPMENT = {'body only', 'bands', None, 'dumbbell', 'kettlebells', 'exercise ball', 'medicine ball'}
+EXERCISE_EXCLUDE = {'Stomach Vacuum'}
+
 # Not stretches (strength / cardio drills), foam rolling, or off-style photos.
 EXCLUDE = {
     'Ankle Circles', 'Arm Circles', 'Elbow Circles', 'Frog Hops', 'Front Leg Raises',
@@ -41,6 +52,8 @@ MUSCLE_TO_REGION = {
     'middle back': 'upper-back', 'neck': 'neck', 'quadriceps': 'quads',
     'shoulders': 'shoulders', 'traps': 'neck', 'triceps': 'arms',
 }
+# Exercises: traps belong with the upper back, not the neck.
+EXERCISE_MUSCLE_OVERRIDE = {'traps': 'upper-back'}
 ANKLE_WORDS = re.compile(r'ankle|achilles|peroneal|tibialis|soleus|foot|toe', re.I)
 
 
@@ -69,6 +82,12 @@ def position(text: str) -> str:
 
 def equipment(raw: str | None, text: str) -> str:
     t = text.lower()
+    if raw == 'dumbbell':
+        return 'dumbbell'
+    if raw == 'kettlebells':
+        return 'kettlebell'
+    if raw == 'medicine ball':
+        return 'ball'
     if 'partner' in t or 'assistant' in t:
         return 'partner'
     if raw == 'bands' or ' band' in t or 'strap' in t or 'rope' in t:
@@ -92,14 +111,32 @@ def per_side(text: str) -> bool:
 
 def main():
     data = json.loads((SRC / 'dist' / 'exercises.json').read_text())
-    stretches = [e for e in data if e['category'] == 'stretching' and '-SMR' not in e['name'] and e['name'] not in EXCLUDE]
+    def kind_of(e):
+        if e['category'] == 'stretching' and '-SMR' not in e['name']:
+            if e['name'] in MOBILITY_DRILLS:
+                return 'exercise'
+            if e['name'] not in EXCLUDE:
+                return 'stretch'
+            return None
+        if (e['category'] in EXERCISE_CATEGORIES and e['equipment'] in EXERCISE_EQUIPMENT
+                and e['level'] != 'expert' and e['name'] not in EXERCISE_EXCLUDE and len(e['images']) >= 2):
+            return 'exercise'
+        return None
+
+    entries = [(e, kind_of(e)) for e in data]
+    entries = [(e, k) for e, k in entries if k]
     OUT_IMG.mkdir(parents=True, exist_ok=True)
     out = []
-    for e in stretches:
+    seen = set()
+    for e, kind in entries:
         sid = slug(e['name'])
+        if sid in seen:
+            continue
+        seen.add(sid)
         text = ' '.join(e['instructions'])
-        primary = uniq(MUSCLE_TO_REGION[m] for m in e['primaryMuscles'] if m in MUSCLE_TO_REGION)
-        secondary = [r for r in uniq(MUSCLE_TO_REGION[m] for m in e['secondaryMuscles'] if m in MUSCLE_TO_REGION) if r not in primary]
+        mapping = {**MUSCLE_TO_REGION, **(EXERCISE_MUSCLE_OVERRIDE if kind == 'exercise' else {})}
+        primary = uniq(mapping[m] for m in e['primaryMuscles'] if m in mapping)
+        secondary = [r for r in uniq(mapping[m] for m in e['secondaryMuscles'] if m in mapping) if r not in primary]
         if ANKLE_WORDS.search(e['name']) and 'ankles' not in primary:
             (primary if 'calves' not in primary else secondary).append('ankles')
         if not primary:
@@ -110,12 +147,30 @@ def main():
         dest = OUT_IMG / sid
         dest.mkdir(exist_ok=True)
         for k, rel in enumerate(e['images'][:2]):
+            target = dest / f'{k}.webp'
+            if target.exists():
+                continue
             im = Image.open(SRC / 'exercises' / rel).convert('RGB')
             h = round(im.height * IMG_WIDTH / im.width)
-            im.resize((IMG_WIDTH, h), Image.LANCZOS).save(dest / f'{k}.webp', 'WEBP', quality=74, method=6)
+            im.resize((IMG_WIDTH, h), Image.LANCZOS).save(target, 'WEBP', quality=72, method=6)
+
+        side = per_side(text)
+        if kind == 'stretch':
+            dose = None
+            hold = 20 if dynamic else (30 if level == 1 else 40)
+        elif e['category'] == 'cardio':
+            dose, hold = '2–3 min', 120
+        elif e['category'] == 'plyometrics':
+            dose, hold = '3 × 6' + (' each side' if side else ''), 45
+        elif e['name'] in MOBILITY_DRILLS:
+            dose, hold = '2 × 10' + (' each side' if side else ''), 30
+        else:
+            dose, hold = '3 × 10' + (' each side' if side else ''), 45
 
         out.append({
             'id': sid,
+            'kind': kind,
+            'category': e['category'],
             'name': e['name'].replace('(stretch)', '').strip(),
             'regions': primary,
             'secondary': secondary,
@@ -124,15 +179,17 @@ def main():
             'level': level,
             'position': position(e['instructions'][0] if e['instructions'] else text),
             'equipment': equipment(e['equipment'], text),
-            'perSide': per_side(text),
+            'perSide': side,
             'dynamic': dynamic,
-            'hold': 20 if dynamic else (30 if level == 1 else 40),
+            'hold': hold,
+            'dose': dose,
             'steps': e['instructions'],
             'source': e['id'],
         })
     out.sort(key=lambda s: s['name'])
     OUT_JSON.write_text(json.dumps(out, indent=1, ensure_ascii=False) + '\n')
-    print(f'{len(out)} stretches written to {OUT_JSON.relative_to(ROOT)}')
+    n_st = sum(1 for o in out if o['kind'] == 'stretch')
+    print(f'{n_st} stretches + {len(out) - n_st} exercises written to {OUT_JSON.relative_to(ROOT)}')
 
 
 if __name__ == '__main__':

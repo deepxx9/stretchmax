@@ -1,5 +1,5 @@
 import { NavLink, Link } from 'react-router-dom'
-import { BookOpen, Home, Moon, PersonStanding, Sun, UserRound } from 'lucide-react'
+import { BookOpen, CalendarCheck, Home, Moon, PersonStanding, Sun, UserRound } from 'lucide-react'
 import { Logo } from './Logo'
 import { useTheme } from '../lib/theme'
 import { displayName, useAuth } from '../lib/auth'
@@ -8,6 +8,7 @@ export const NAV = [
   { to: '/', label: 'Home', icon: Home, end: true },
   { to: '/explore', label: 'Body Map', icon: PersonStanding, end: false },
   { to: '/library', label: 'Library', icon: BookOpen, end: false },
+  { to: '/courses', label: 'Courses', icon: CalendarCheck, end: false },
   { to: '/me', label: 'Profile', icon: UserRound, end: false },
 ]
 

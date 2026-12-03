@@ -42,6 +42,7 @@ export default function Explore() {
   const select = (r: RegionId) => navigate(r === selected ? '/explore' : `/explore/${r}`, { replace: !!selected })
   const info = selected ? REGION_BY_ID[selected] : null
   const list = selected ? stretchesForRegion(selected) : null
+  const strengthen = selected ? stretchesForRegion(selected, 'exercise').primary.sort((a, b) => a.level - b.level || Number(a.equipment !== 'none') - Number(b.equipment !== 'none')) : []
 
   return (
     <div className="container">
@@ -87,10 +88,28 @@ export default function Explore() {
                 ))}
               </div>
 
+              {strengthen.length ? (
+                <>
+                  <h3 className="list-h">
+                    Strengthen it <span className="tag">{strengthen.length}</span>
+                  </h3>
+                  <div className="card-grid">
+                    {strengthen.slice(0, 6).map((s) => (
+                      <StretchCard key={s.id} s={s} />
+                    ))}
+                  </div>
+                  {strengthen.length > 6 ? (
+                    <Link to={`/library?type=exercise&regions=${info.id}`} className="btn" style={{ marginTop: 16 }}>
+                      All {strengthen.length} {info.name.toLowerCase()} exercises <ArrowRight size={18} aria-hidden="true" strokeWidth={2.5} />
+                    </Link>
+                  ) : null}
+                </>
+              ) : null}
+
               {list.secondary.length ? (
                 <>
                   <h3 className="list-h">
-                    Also works it <span className="tag">{list.secondary.length}</span>
+                    Stretches that also reach it <span className="tag">{list.secondary.length}</span>
                   </h3>
                   <div className="card-grid">
                     {list.secondary.map((s) => (

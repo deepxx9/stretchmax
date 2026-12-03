@@ -7,7 +7,7 @@ type Status = 'idle' | 'running' | 'paused' | 'switch' | 'done'
 
 const SEGMENTS = 12
 
-export function HoldTimer({ stretch }: { stretch: Stretch }) {
+export function HoldTimer({ stretch, onDone, title = 'Hold timer' }: { stretch: Pick<Stretch, 'id' | 'name' | 'hold' | 'perSide'>; onDone?: () => void; title?: string }) {
   const sides = stretch.perSide ? 2 : 1
   const [side, setSide] = useState(1)
   const [left, setLeft] = useState(stretch.hold)
@@ -55,6 +55,7 @@ export function HoldTimer({ stretch }: { stretch: Stretch }) {
     setStatus('done')
     setMessage(`Logged ${seconds}s of ${stretch.name}. Nice work.`)
     navigator.vibrate?.([80, 60, 80])
+    onDone?.()
   }
 
   const reset = () => {
@@ -74,7 +75,7 @@ export function HoldTimer({ stretch }: { stretch: Stretch }) {
     <section className="timer card" aria-labelledby="timer-h">
       <div className="timer-top">
         <h2 id="timer-h" className="timer-title">
-          Hold timer
+          {title}
         </h2>
         {sides > 1 ? (
           <span className="tag is-toned tone-yellow">

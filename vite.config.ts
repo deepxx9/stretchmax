@@ -6,4 +6,6 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   plugins: [react()],
+  // The main chunk is mostly the 400-move dataset the home page needs anyway.
+  build: { chunkSizeWarningLimit: 900 },
 })

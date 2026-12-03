@@ -4,10 +4,12 @@ import { ArrowRight, Clock, Flame, Layers, Shapes, Trash2, Zap } from 'lucide-re
 import { activityStore, useActivity } from '../lib/activity'
 import { computeStats, RANKS } from '../lib/score'
 import { REGIONS, REGION_BY_ID, type RegionId } from '../data/regions'
-import { STRETCH_BY_ID, stretchesForRegion } from '../data/stretches'
+import { stretchesForRegion } from '../data/stretches'
+import { CUSTOM_PREFIX, lookupMove } from '../lib/customMoves'
 import { BodyMap } from '../components/BodyMap'
 import { StretchCard } from '../components/StretchCard'
 import { AccountCard } from '../components/AccountCard'
+import { MyStretches } from '../components/MyStretches'
 import { displayName, useAuth } from '../lib/auth'
 
 function timeAgo(iso: string) {
@@ -86,6 +88,8 @@ export default function Profile() {
 
         <AccountCard />
       </div>
+
+      <MyStretches />
 
       <dl className="stat-grid">
         <div className="stat card">
@@ -198,12 +202,14 @@ export default function Profile() {
         {recent.length ? (
           <ul className="recent card">
             {recent.map((e) => {
-              const s = STRETCH_BY_ID[e.stretchId]
-              if (!s) return null
+              const m = lookupMove(e.stretchId)
+              if (!m) return null
+              const tone = m.regions[0] ? REGION_BY_ID[m.regions[0]].tone : 'yellow'
+              const href = m.stretch ? `/stretch/${m.stretch.id}` : `/custom/${e.stretchId.slice(CUSTOM_PREFIX.length)}`
               return (
                 <li key={e.id}>
-                  <span className={`recent-swatch block-toned tone-${REGION_BY_ID[s.regions[0]].tone}`} aria-hidden="true" />
-                  <Link to={`/stretch/${s.id}`}>{s.name}</Link>
+                  <span className={`recent-swatch block-toned tone-${tone}`} aria-hidden="true" />
+                  <Link to={href}>{m.name}</Link>
                   <span className="recent-meta">
                     {e.seconds}s · {timeAgo(e.at)}
                   </span>

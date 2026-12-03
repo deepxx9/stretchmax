@@ -1,20 +1,29 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { Header, TabBar } from './components/Header'
 import { Footer } from './components/Footer'
 import Home from './pages/Home'
-import Explore from './pages/Explore'
-import Library from './pages/Library'
-import StretchDetail from './pages/StretchDetail'
-import Profile from './pages/Profile'
+const Explore = lazy(() => import('./pages/Explore'))
+const Library = lazy(() => import('./pages/Library'))
+const StretchDetail = lazy(() => import('./pages/StretchDetail'))
+const Profile = lazy(() => import('./pages/Profile'))
 import NotFound from './pages/NotFound'
+const Courses = lazy(() => import('./pages/Courses'))
+const CourseDetail = lazy(() => import('./pages/CourseDetail'))
+const CourseSession = lazy(() => import('./pages/CourseSession'))
+const CustomStretch = lazy(() => import('./pages/CustomStretch'))
 import { cloud } from './lib/auth'
 
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   useEffect(() => {
+    if (hash) {
+      // wait a frame so the target has rendered
+      const t = window.setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' }), 50)
+      return () => window.clearTimeout(t)
+    }
     window.scrollTo({ top: 0 })
-  }, [pathname])
+  }, [pathname, hash])
   return null
 }
 
@@ -39,15 +48,21 @@ export default function App() {
       </a>
       <Header />
       <main id="main">
+        <Suspense fallback={<div className="container route-loading" aria-busy="true" />}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/explore" element={<Explore />} />
           <Route path="/explore/:region" element={<Explore />} />
           <Route path="/library" element={<Library />} />
           <Route path="/stretch/:id" element={<StretchDetail />} />
+          <Route path="/courses" element={<Courses />} />
+          <Route path="/courses/:id" element={<CourseDetail />} />
+          <Route path="/courses/:id/day/:day" element={<CourseSession />} />
+          <Route path="/custom/:id" element={<CustomStretch />} />
           <Route path="/me" element={<Profile />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </main>
       <Footer />
       <TabBar />

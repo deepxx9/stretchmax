@@ -1,5 +1,5 @@
 import { REGIONS, type RegionId } from '../data/regions'
-import { STRETCH_BY_ID } from '../data/stretches'
+import { lookupMove } from './customMoves'
 import type { ActivityEntry } from './activity'
 
 const DAY = 86_400_000
@@ -32,7 +32,7 @@ export function computeStats(log: ActivityEntry[], now = new Date()): Stats {
   const recent = log.filter((e) => now.getTime() - new Date(e.at).getTime() < 30 * DAY)
 
   for (const e of recent) {
-    const s = STRETCH_BY_ID[e.stretchId]
+    const s = lookupMove(e.stretchId)
     if (!s) continue
     s.regions.forEach((r) => (regionSeconds[r] += e.seconds))
     s.secondary.forEach((r) => (regionSeconds[r] += e.seconds * 0.4))

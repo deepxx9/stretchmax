@@ -18,7 +18,9 @@ Tap the muscle that's tight, watch a real person demo the stretch, hold it with 
 | | |
 |---|---|
 | **Anatomical body map** | Tap a real muscle (front or back) or its label. Every zone shows how many stretches target it. |
-| **83 real-person demos** | Every stretch has start and end photos of a real person, crossfaded as a looping demo you can pause or step through. |
+| **400+ moves with real-person demos** | 83 stretches + 324 exercises, each with start and end photos of a real person crossfaded as a looping demo, plus 19 hand-written physio-style drills (short foot, quad sets, terminal knee extensions…). |
+| **Courses** | Commit to a day-by-day plan with a guided session player: *5 Minutes a Day*, *Desk Undo*, *GOATA-Style Foundations* and *Knee Stability* (pronation, knee valgus, late VMO, hyperextension), with walking, standing and gym coaching notes and sources. |
+| **Your own stretches** | Signed-in users can add custom stretches by name, time them, and count them toward their score. |
 | **Stretch finder** | 14 body zones, plus quick fixes like *Desk Neck*, *Runner's Legs* and *Squat Deeper*. |
 | **Searchable library** | Filter by zone, level, position (standing, seated, floor, kneeling) and equipment. |
 | **Hold timer** | Counts each side for one-sided stretches, then logs the hold to your profile. |
@@ -78,7 +80,7 @@ To host somewhere else (Vercel, Netlify, any static host), run `npm run build` w
 
 ## Accounts (Supabase)
 
-1. Create a Supabase project, then run [`supabase/schema.sql`](supabase/schema.sql) once in **SQL Editor**. It creates `profiles` and `holds` with Row Level Security, so each user can only read and write their own rows.
+1. Create a Supabase project, then run [`supabase/schema.sql`](supabase/schema.sql) and [`supabase/002_courses_custom.sql`](supabase/002_courses_custom.sql) once in **SQL Editor**. They create `profiles`, `holds`, `course_progress` and `custom_moves` with Row Level Security, so each user can only read and write their own rows.
 2. Under **Authentication → URL Configuration**, set the Site URL to your deployed site and add `<site>/me` to the Redirect URLs.
 3. Point the app at your project with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (defaults live in `src/lib/cloud.ts`). The anon key is public by design; never ship the `service_role` key.
 
@@ -98,7 +100,7 @@ pip install pillow
 python3 scripts/build_stretches.py /tmp/fedb
 ```
 
-This writes `src/data/stretches.json` and `public/stretches/<id>/{0,1}.webp`. To add or drop stretches, edit `EXCLUDE` or `MUSCLE_TO_REGION` in the script and run it again.
+This writes `src/data/stretches.json` (stretches plus low-gear exercises) and `public/stretches/<id>/{0,1}.webp`. Hand-written drills live in `src/data/drills.ts`, and courses in `src/data/courses.ts`. To add or drop stretches, edit `EXCLUDE` or `MUSCLE_TO_REGION` in the script and run it again.
 
 ## Project structure
 
@@ -123,7 +125,9 @@ docs/review-loop.md          employer/crafter review log
 - [x] Body-map stretch finder with real-person demos
 - [x] Hold timer, Stretch Score, ranks, diversity heat map (on-device)
 - [x] Accounts and cloud sync (Supabase, magic-link sign-in)
-- [ ] Custom stretch plans and routines
+- [x] Courses with day-by-day plans and progress
+- [x] Custom stretches (account-only)
+- [ ] Build-your-own routines
 - [ ] Friends leaderboard and weekly crown
 - [ ] Profile badges for streaks and full-body coverage
 

@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { AlertTriangle, ChevronRight, Clock, ExternalLink, Repeat, Wrench } from 'lucide-react'
+import { AlertTriangle, ChevronRight, Clock, Dumbbell, ExternalLink, Lightbulb, Repeat, Wrench } from 'lucide-react'
 import { STRETCHES, STRETCH_BY_ID, EQUIPMENT_LABEL, POSITION_LABEL, summary } from '../data/stretches'
 import { REGION_BY_ID } from '../data/regions'
 import { BodyMap } from '../components/BodyMap'
-import { HoldTimer } from '../components/HoldTimer'
+import { MoveTracker } from '../components/RepLogger'
 import { LevelPips } from '../components/LevelPips'
 import { StretchCard } from '../components/StretchCard'
 import { StretchDemo } from '../components/StretchDemo'
@@ -21,8 +21,9 @@ export default function StretchDetail() {
   if (!s) return <NotFound />
 
   const home = REGION_BY_ID[s.regions[0]]
-  const related = STRETCHES.filter((o) => o.id !== s.id && o.regions[0] === s.regions[0])
-    .concat(STRETCHES.filter((o) => o.id !== s.id && o.regions[0] !== s.regions[0] && o.regions.some((r) => s.regions.includes(r))))
+  const pool = STRETCHES.filter((o) => o.id !== s.id && o.kind === s.kind)
+  const related = pool.filter((o) => o.regions[0] === s.regions[0])
+    .concat(pool.filter((o) => o.regions[0] !== s.regions[0] && o.regions.some((r) => s.regions.includes(r))))
     .slice(0, 4)
 
   return (
@@ -56,9 +57,15 @@ export default function StretchDetail() {
           <p className="detail-summary">{summary(s)}</p>
           <div className="tag-row">
             <LevelPips level={s.level} />
-            <span className="tag">
-              <Clock size={13} aria-hidden="true" strokeWidth={2.5} /> {s.hold}s {s.dynamic ? 'set' : 'hold'}
-            </span>
+            {s.dose ? (
+              <span className="tag">
+                <Dumbbell size={13} aria-hidden="true" strokeWidth={2.5} /> {s.dose}
+              </span>
+            ) : (
+              <span className="tag">
+                <Clock size={13} aria-hidden="true" strokeWidth={2.5} /> {s.hold}s {s.dynamic ? 'set' : 'hold'}
+              </span>
+            )}
             {s.perSide ? (
               <span className="tag">
                 <Repeat size={13} aria-hidden="true" strokeWidth={2.5} /> Each side
@@ -69,7 +76,7 @@ export default function StretchDetail() {
               <Wrench size={13} aria-hidden="true" strokeWidth={2.5} /> {EQUIPMENT_LABEL[s.equipment]}
             </span>
           </div>
-          <HoldTimer key={s.id} stretch={s} />
+          <MoveTracker key={s.id} s={s} />
         </div>
       </div>
 
@@ -86,6 +93,16 @@ export default function StretchDetail() {
               </li>
             ))}
           </ol>
+          {s.tips?.length ? (
+            <ul className="howto-tips">
+              {s.tips.map((t) => (
+                <li key={t}>
+                  <Lightbulb size={18} aria-hidden="true" strokeWidth={2.5} />
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <div className="howto-caution">
             <AlertTriangle size={20} aria-hidden="true" strokeWidth={2.5} />
             <p>Ease in to mild tension — never pain — and breathe slowly. Not medical advice; check with a professional if you’re injured.</p>
@@ -120,7 +137,7 @@ export default function StretchDetail() {
       {related.length ? (
         <section className="section" aria-labelledby="rel-h">
           <div className="section-head">
-            <h2 id="rel-h">Pairs well with</h2>
+            <h2 id="rel-h">{s.kind === 'stretch' ? 'Pairs well with' : 'Similar exercises'}</h2>
           </div>
           <div className="card-grid">
             {related.map((r) => (
@@ -130,13 +147,17 @@ export default function StretchDetail() {
         </section>
       ) : null}
 
-      <p className="credit">
-        Photos &amp; instructions:{' '}
-        <a href={`https://github.com/yuhonas/free-exercise-db/tree/main/exercises/${s.source}`} target="_blank" rel="noreferrer">
-          free-exercise-db <ExternalLink size={12} aria-hidden="true" />
-        </a>{' '}
-        (public domain).
-      </p>
+      {s.source === 'stretchmax' ? (
+        <p className="credit">Instructions written by StretchMax from physio-style programming. Not a substitute for your own physio’s advice.</p>
+      ) : (
+        <p className="credit">
+          Photos &amp; instructions:{' '}
+          <a href={`https://github.com/yuhonas/free-exercise-db/tree/main/exercises/${s.source}`} target="_blank" rel="noreferrer">
+            free-exercise-db <ExternalLink size={12} aria-hidden="true" />
+          </a>{' '}
+          (public domain).
+        </p>
+      )}
     </div>
   )
 }

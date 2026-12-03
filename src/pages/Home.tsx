@@ -9,6 +9,7 @@ import { StretchDemo } from '../components/StretchDemo'
 import { useActivity } from '../lib/activity'
 import { computeStats } from '../lib/score'
 import { regionCounts } from '../lib/counts'
+import { COURSES, totalDays } from '../data/courses'
 
 const FEATURED = ['worlds-greatest-stretch', 'kneeling-hip-flexor', 'standing-lateral-stretch', 'calf-stretch-hands-against-wall', 'childs-pose']
   .map((id) => STRETCH_BY_ID[id])
@@ -120,7 +121,7 @@ export default function Home() {
   const picks = useMemo(() => {
     const d = new Date()
     const seed = d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate()
-    const pool = STRETCHES.filter((s) => s.equipment !== 'partner')
+    const pool = STRETCHES.filter((s) => s.kind === 'stretch' && s.equipment !== 'partner')
     const out = new Set<number>()
     for (let k = 0; out.size < 4; k++) out.add((seed * 7 + k * 17) % pool.length)
     return [...out].map((i) => pool[i])
@@ -143,19 +144,20 @@ export default function Home() {
               Find my stretch <ArrowRight size={20} aria-hidden="true" strokeWidth={2.5} />
             </a>
             <Link to="/library" className="btn btn-lg">
-              Browse all {STRETCHES.length}
+              Browse all {STRETCHES.length} moves
             </Link>
           </div>
           <ul className="hero-facts" aria-label="At a glance">
             <li>
-              <strong>{STRETCHES.length}</strong> stretches
+              <strong>{STRETCHES.filter((s) => s.kind === 'stretch').length}</strong> stretches
+            </li>
+            <li>
+              <strong>{STRETCHES.filter((s) => s.kind === 'exercise').length}</strong> exercises
             </li>
             <li>
               <strong>{REGIONS.length}</strong> body zones
             </li>
-            <li>
-              <strong>{STRETCHES.filter((s) => s.equipment === 'none').length}</strong> need zero gear
-            </li>
+
           </ul>
         </div>
         <HeroDemo />
@@ -188,6 +190,33 @@ export default function Home() {
                 <span>
                   <strong>{f.title}</strong>
                   <small>{f.blurb}</small>
+                </span>
+                <ArrowRight size={22} aria-hidden="true" strokeWidth={2.5} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="section container" aria-labelledby="courses-h">
+        <div className="section-head">
+          <div>
+            <p className="eyebrow">Courses</p>
+            <h2 id="courses-h">Commit to a plan</h2>
+          </div>
+          <Link to="/courses" className="btn">
+            All courses <ArrowRight size={18} aria-hidden="true" strokeWidth={2.5} />
+          </Link>
+        </div>
+        <ul className="fix-grid">
+          {COURSES.map((c) => (
+            <li key={c.id}>
+              <Link to={`/courses/${c.id}`} className={`fix-tile block-toned tone-${c.tone}`}>
+                <span>
+                  <strong>{c.title}</strong>
+                  <small>
+                    {totalDays(c)} days · {c.minutes} min a day
+                  </small>
                 </span>
                 <ArrowRight size={22} aria-hidden="true" strokeWidth={2.5} />
               </Link>

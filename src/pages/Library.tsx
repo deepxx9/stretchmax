@@ -9,6 +9,7 @@ import {
   POSITION_LABEL,
   STRETCHES,
   type Equipment,
+  type Kind,
   type Level,
   type Position,
 } from '../data/stretches'
@@ -22,11 +23,13 @@ export default function Library() {
   const levels = list(params.get('level')).map(Number) as Level[]
   const positions = list(params.get('position')) as Position[]
   const equipment = list(params.get('gear')) as Equipment[]
+  const kind = (['stretch', 'exercise'].includes(params.get('type') ?? '') ? params.get('type') : 'all') as Kind | 'all'
+  const [limit, setLimit] = useState(48)
 
   const [filtersOpen, setFiltersOpen] = useState(false)
 
   useEffect(() => {
-    document.title = 'Stretch library · StretchMax'
+    document.title = 'Library · StretchMax'
   }, [])
 
   const update = (key: string, value: string[] | string) => {
@@ -42,6 +45,7 @@ export default function Library() {
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase()
     return STRETCHES.filter((s) => {
+      if (kind !== 'all' && s.kind !== kind) return false
       if (needle) {
         const hay = [s.name, ...s.muscles, ...s.secondaryMuscles, ...s.steps, ...s.regions.map((r) => REGION_BY_ID[r].name), ...s.regions.map((r) => REGION_BY_ID[r].muscles)]
           .join(' ')
@@ -60,7 +64,19 @@ export default function Library() {
       const pb = regions.some((r) => b.regions.includes(r)) ? 0 : 1
       return pa - pb
     })
-  }, [q, regions, levels, positions, equipment])
+  }, [q, regions, levels, positions, equipment, kind])
+
+  // reset paging when the query changes
+  const sig = [q, kind, ...regions, ...levels, ...positions, ...equipment].join('|')
+  const [lastSig, setLastSig] = useState(sig)
+  if (sig !== lastSig) {
+    setLastSig(sig)
+    setLimit(48)
+  }
+  const counts = useMemo(
+    () => ({ all: STRETCHES.length, stretch: STRETCHES.filter((s) => s.kind === 'stretch').length, exercise: STRETCHES.filter((s) => s.kind === 'exercise').length }),
+    [],
+  )
 
   const filterCount = regions.length + levels.length + positions.length + equipment.length
   const activeCount = filterCount + (q ? 1 : 0)
@@ -69,11 +85,19 @@ export default function Library() {
     <div className="container">
       <header className="page-head">
         <p className="eyebrow">Library</p>
-        <h1>Every stretch, one place</h1>
-        <p className="lede">Search by name, muscle or body part — then narrow it down by difficulty, position and gear.</p>
+        <h1>Every stretch &amp; exercise</h1>
+        <p className="lede">Real-person demos for every move. Search by name, muscle or body part, then narrow it down by difficulty, position and gear.</p>
       </header>
 
       <div className={`filters card ${filtersOpen ? 'is-open' : ''}`}>
+        <div className="seg kind-seg" role="group" aria-label="Show">
+          {(['all', 'stretch', 'exercise'] as const).map((k) => (
+            <button key={k} type="button" aria-pressed={kind === k} onClick={() => update('type', k === 'all' ? '' : k)}>
+              {k === 'all' ? 'All' : k === 'stretch' ? 'Stretches' : 'Exercises'} <span className="count">{counts[k]}</span>
+            </button>
+          ))}
+        </div>
+
         <label className="search" htmlFor="lib-search">
           <span className="sr-only">Search stretches</span>
           <Search size={20} aria-hidden="true" strokeWidth={2.5} />
@@ -157,7 +181,7 @@ export default function Library() {
       <div className="results-bar">
         <p role="status" aria-live="polite">
           <SlidersHorizontal size={16} aria-hidden="true" strokeWidth={2.5} />
-          <strong>{results.length}</strong> {results.length === 1 ? 'stretch' : 'stretches'}
+          <strong>{results.length}</strong> {kind === 'exercise' ? (results.length === 1 ? 'exercise' : 'exercises') : kind === 'stretch' ? (results.length === 1 ? 'stretch' : 'stretches') : results.length === 1 ? 'move' : 'moves'}
         </p>
         {activeCount ? (
           <button type="button" className="btn" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
@@ -168,13 +192,21 @@ export default function Library() {
 
       {results.length ? (
         <div className="card-grid">
-          {results.map((s) => (
+          {results.slice(0, limit).map((s) => (
             <StretchCard key={s.id} s={s} />
           ))}
         </div>
-      ) : (
+      ) : null}
+      {results.length > limit ? (
+        <div className="show-more">
+          <button type="button" className="btn btn-lg" onClick={() => setLimit((l) => l + 48)}>
+            Show more ({results.length - limit} left)
+          </button>
+        </div>
+      ) : null}
+      {results.length ? null : (
         <div className="empty card">
-          <h2>No stretches match</h2>
+          <h2>Nothing matches</h2>
           <p className="lede">Loosen a filter — or try a broader word like “back” or “leg”.</p>
           <button type="button" className="btn btn-primary" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
             Reset everything

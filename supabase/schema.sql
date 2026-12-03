@@ -78,3 +78,5 @@ create policy "holds: delete own" on public.holds
 grant usage on schema public to authenticated;
 grant select, update on public.profiles to authenticated;
 grant select, insert, delete on public.holds to authenticated;
+
+-- See 002_courses_custom.sql for course progress + custom stretches.
