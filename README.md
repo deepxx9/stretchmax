@@ -18,8 +18,11 @@ Tap the muscle that's tight, watch a real person demo the stretch, hold it with 
 | | |
 |---|---|
 | **Anatomical body map** | Tap a real muscle (front or back) or its label. Every zone shows how many stretches target it. |
-| **400+ moves with real-person demos** | 83 stretches + 324 exercises, each with start and end photos of a real person crossfaded as a looping demo, plus 19 hand-written physio-style drills (short foot, quad sets, terminal knee extensions…). |
-| **Courses** | Commit to a day-by-day plan with a guided session player: *5 Minutes a Day*, *Desk Undo*, *GOATA-Style Foundations* and *Knee Stability* (pronation, knee valgus, late VMO, hyperextension), with walking, standing and gym coaching notes and sources. |
+| **Stretches & isometrics library** | 92 stretches and 14 isometric holds, each with start and end photos of a real person crossfaded as a looping demo. The main library is **only** stretches and isometrics. |
+| **Separate exercise library** | 130+ bodyweight and band exercises and drills (no gym gear) live in their own library, so they never mix with the stretches. Each course links the ones that suit it. |
+| **Step-by-step diagrams (experimental)** | The 21 hand-written physio-style drills (short foot, quad sets, terminal knee extensions…) have a 3D mannequin diagram for every step. They're labelled as experimental, not fully fact-checked and not a video substitute, with YouTube and Google search links. |
+| **Massage gun guide** | Pick a goal (desk neck, warm-up, recovery, knee & hip support…) and a body map shows where to work, with time, speed, which head to use and where never to use it. |
+| **Courses** | Commit to a day-by-day plan with a guided session player: *5 Minutes a Day*, *Desk Undo*, *GOATA-Style Foundations* and *Knee Stability* (pronation, knee valgus, late VMO, hyperextension), with walking, standing and gym coaching notes, a **strength section to add to your next workout**, and sources. |
 | **Your own stretches** | Signed-in users can add custom stretches by name, time them, and count them toward their score. |
 | **Stretch finder** | 14 body zones, plus quick fixes like *Desk Neck*, *Runner's Legs* and *Squat Deeper*. |
 | **Searchable library** | Filter by zone, level, position (standing, seated, floor, kneeling) and equipment. |
@@ -102,6 +105,20 @@ python3 scripts/build_stretches.py /tmp/fedb
 
 This writes `src/data/stretches.json` (stretches plus low-gear exercises) and `public/stretches/<id>/{0,1}.webp`. Hand-written drills live in `src/data/drills.ts`, and courses in `src/data/courses.ts`. To add or drop stretches, edit `EXCLUDE` or `MUSCLE_TO_REGION` in the script and run it again.
 
+## Step diagrams
+
+The drill diagrams are rendered offline from a small posable mannequin built on [three.js](https://threejs.org) (MIT). Poses live in `tools/poses.ts`, one frame per instruction step. To re-render after changing a pose:
+
+```bash
+npx vite --port 5173
+```
+
+```bash
+node scripts/render_diagrams.cjs
+```
+
+This writes `public/diagrams/<id>/<step>.webp` and `src/data/diagrams.json`. Pass drill IDs to re-render only those. three.js is a dev dependency only; the site ships just the images.
+
 ## Project structure
 
 ```
@@ -113,9 +130,11 @@ src/
 │   ├── stretches.json  generated library
 │   └── stretches.ts    types + helpers
 ├── lib/            activity store, scoring/diversity, theme
-├── pages/          Home, Explore, Library, StretchDetail, Profile, NotFound
+├── pages/          Home, Explore, Library, StretchDetail, Courses, MassageGun, Profile, …
 └── styles/         tokens.css → global.css → components.css
 scripts/build_stretches.py   data + photo pipeline
+scripts/render_diagrams.cjs  step-diagram renderer (uses tools/)
+tools/                       3D mannequin + poses for the diagrams
 design-system/stretchmax/MASTER.md   design rules (from UI UX Pro Max)
 docs/review-loop.md          employer/crafter review log
 ```
@@ -135,6 +154,7 @@ docs/review-loop.md          employer/crafter review log
 
 - Photos and instructions: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) by yuhonas, public domain ([Unlicense](https://unlicense.org)).
 - Muscle-map artwork: adapted from [react-muscle-highlighter](https://github.com/soroojshehryar/react-muscle-highlighter) (MIT).
+- Step diagrams: rendered with [three.js](https://github.com/mrdoob/three.js) (MIT).
 - Design system guidance: the UI UX Pro Max skill (MIT).
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full notices.

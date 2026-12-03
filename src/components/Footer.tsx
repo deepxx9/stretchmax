@@ -9,6 +9,9 @@ export function Footer() {
         <nav aria-label="Footer">
           <Link to="/explore">Body map</Link>
           <Link to="/library">Library</Link>
+          <Link to="/exercises">Exercise library</Link>
+          <Link to="/courses">Courses</Link>
+          <Link to="/massage-gun">Massage gun guide</Link>
           <Link to="/me">Profile</Link>
         </nav>
         <p className="fineprint">Stretch to mild tension, never pain. StretchMax is not medical advice — check with a professional if you’re injured.</p>

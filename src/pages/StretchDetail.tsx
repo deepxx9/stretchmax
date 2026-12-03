@@ -1,13 +1,15 @@
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AlertTriangle, ChevronRight, Clock, Dumbbell, ExternalLink, Lightbulb, Repeat, Wrench } from 'lucide-react'
-import { STRETCHES, STRETCH_BY_ID, EQUIPMENT_LABEL, POSITION_LABEL, summary } from '../data/stretches'
+import { STRETCHES, STRETCH_BY_ID, EQUIPMENT_LABEL, POSITION_LABEL, isMain, summary } from '../data/stretches'
 import { REGION_BY_ID } from '../data/regions'
 import { BodyMap } from '../components/BodyMap'
 import { MoveTracker } from '../components/RepLogger'
 import { LevelPips } from '../components/LevelPips'
 import { StretchCard } from '../components/StretchCard'
 import { StretchDemo } from '../components/StretchDemo'
+import { ExperimentalNote, VideoSearch } from '../components/VideoSearch'
+import { diagramSteps } from '../data/diagrams'
 import NotFound from './NotFound'
 
 export default function StretchDetail() {
@@ -21,6 +23,7 @@ export default function StretchDetail() {
   if (!s) return <NotFound />
 
   const home = REGION_BY_ID[s.regions[0]]
+  const diagrams = s.media === 'none' ? diagramSteps(s) : null
   const pool = STRETCHES.filter((o) => o.id !== s.id && o.kind === s.kind)
   const related = pool.filter((o) => o.regions[0] === s.regions[0])
     .concat(pool.filter((o) => o.regions[0] !== s.regions[0] && o.regions.some((r) => s.regions.includes(r))))
@@ -31,7 +34,7 @@ export default function StretchDetail() {
       <nav className="crumbs" aria-label="Breadcrumb">
         <ol>
           <li>
-            <Link to="/library">Library</Link>
+            {isMain(s) ? <Link to="/library">Library</Link> : <Link to="/exercises">Exercise library</Link>}
           </li>
           <li aria-hidden="true">
             <ChevronRight size={14} />
@@ -82,17 +85,37 @@ export default function StretchDetail() {
 
       <div className="howto">
         <section className="card howto-steps" aria-labelledby="steps-h">
-          <h2 id="steps-h">How to do it</h2>
-          <ol>
-            {s.steps.map((step, i) => (
-              <li key={i}>
-                <span className="step-n" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
+          <h2 id="steps-h">{diagrams ? 'Step by step' : 'How to do it'}</h2>
+          {diagrams ? <ExperimentalNote /> : null}
+          {diagrams ? (
+            <ol className="diagram-steps">
+              {s.steps.map((step, i) => (
+                <li key={i} className="diagram-step">
+                  {diagrams[i] ? <img src={diagrams[i]} alt={`Step ${i + 1} diagram: ${step}`} loading="lazy" width={720} height={480} /> : null}
+                  <p>
+                    <span className="step-n" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    <span>
+                      <strong className="diagram-step-h">Step {i + 1}</strong>
+                      {step}
+                    </span>
+                  </p>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <ol>
+              {s.steps.map((step, i) => (
+                <li key={i}>
+                  <span className="step-n" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          )}
           {s.tips?.length ? (
             <ul className="howto-tips">
               {s.tips.map((t) => (
@@ -103,6 +126,7 @@ export default function StretchDetail() {
               ))}
             </ul>
           ) : null}
+          <VideoSearch name={s.name} lead={diagrams ? 'No video for this one yet.' : undefined} />
           <div className="howto-caution">
             <AlertTriangle size={20} aria-hidden="true" strokeWidth={2.5} />
             <p>Ease in to mild tension — never pain — and breathe slowly. Not medical advice; check with a professional if you’re injured.</p>
@@ -137,7 +161,7 @@ export default function StretchDetail() {
       {related.length ? (
         <section className="section" aria-labelledby="rel-h">
           <div className="section-head">
-            <h2 id="rel-h">{s.kind === 'stretch' ? 'Pairs well with' : 'Similar exercises'}</h2>
+            <h2 id="rel-h">{s.kind === 'stretch' ? 'Pairs well with' : s.kind === 'isometric' ? 'More holds' : 'Similar exercises'}</h2>
           </div>
           <div className="card-grid">
             {related.map((r) => (

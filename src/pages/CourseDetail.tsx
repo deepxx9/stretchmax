@@ -219,6 +219,36 @@ export default function CourseDetail() {
         </div>
       </section>
 
+      {c.strength ? (
+        <section className="section" aria-labelledby="strength-h">
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">
+                <Dumbbell size={14} aria-hidden="true" /> Strength
+              </p>
+              <h2 id="strength-h">Add to your next workout</h2>
+            </div>
+            <Link to="/exercises" className="btn">
+              Exercise library <ArrowRight size={18} aria-hidden="true" strokeWidth={2.5} />
+            </Link>
+          </div>
+          <div className="strength card">
+            <p className="strength-intro">{c.strength.intro}</p>
+            <ol className="strength-list">
+              {sessionMoves(c.strength.items).map(({ item, move }) => (
+                <li key={move.id}>
+                  <StretchRow s={move} />
+                  <p className="phase-dose">
+                    <strong>{item.dose ?? move.dose}</strong>
+                    {item.cue ? <span> · {item.cue}</span> : null}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      ) : null}
+
       <section className="section" aria-labelledby="notes-h">
         <div className="section-head">
           <div>

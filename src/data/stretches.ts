@@ -4,7 +4,10 @@ import { DRILLS } from './drills'
 
 export type Position = 'standing' | 'seated' | 'kneeling' | 'floor'
 export type Equipment = 'none' | 'wall' | 'support' | 'band' | 'ball' | 'partner' | 'dumbbell' | 'kettlebell'
-export type Kind = 'stretch' | 'exercise'
+/** stretch + isometric = main library; exercise + drill = separate exercise library / courses */
+export type Kind = 'stretch' | 'isometric' | 'exercise' | 'drill'
+export const MAIN_KINDS: Kind[] = ['stretch', 'isometric']
+export const isMain = (s: Stretch) => MAIN_KINDS.includes(s.kind)
 export type Level = 1 | 2 | 3
 
 /**
@@ -41,7 +44,11 @@ export interface Stretch {
 }
 
 export const STRETCHES: Stretch[] = [...(raw as Stretch[]), ...DRILLS].sort((a, b) => a.name.localeCompare(b.name))
-export const KIND_LABEL: Record<Kind, string> = { stretch: 'Stretch', exercise: 'Exercise' }
+export const KIND_LABEL: Record<Kind, string> = { stretch: 'Stretch', isometric: 'Isometric', exercise: 'Exercise', drill: 'Drill' }
+/** Everything in the main library (stretches + isometrics). */
+export const LIBRARY = STRETCHES.filter(isMain)
+/** The separate at-home exercise library (strength + rehab/gait drills). */
+export const EXERCISES = STRETCHES.filter((s) => !isMain(s))
 export const hasPhotos = (s: Stretch) => s.media !== 'none'
 export const STRETCH_BY_ID = Object.fromEntries(STRETCHES.map((s) => [s.id, s])) as Record<string, Stretch>
 
@@ -69,8 +76,8 @@ export function photos(s: Stretch): [string, string] {
   return [`${base}0.webp`, `${base}1.webp`]
 }
 
-export function stretchesForRegion(region: RegionId, kind: Kind | 'all' = 'stretch') {
-  const pool = kind === 'all' ? STRETCHES : STRETCHES.filter((s) => s.kind === kind)
+export function stretchesForRegion(region: RegionId, kinds: Kind[] | 'all' = ['stretch']) {
+  const pool = kinds === 'all' ? STRETCHES : STRETCHES.filter((s) => kinds.includes(s.kind))
   const primary = pool.filter((s) => s.regions.includes(region))
   const secondary = pool.filter((s) => !s.regions.includes(region) && s.secondary.includes(region))
   return { primary, secondary }
@@ -81,6 +88,6 @@ export function summary(s: Stretch) {
   const main = s.muscles.join(' & ')
   const sec = s.secondaryMuscles.filter((m) => !s.muscles.includes(m))
   const extra = sec.length ? `, plus ${sec.slice(0, 2).join(' & ')}` : ''
-  const what = s.kind === 'exercise' ? (s.category === 'drill' ? 'Drill' : 'Exercise') : s.dynamic ? 'Dynamic stretch' : 'Stretch'
+  const what = s.kind === 'stretch' ? (s.dynamic ? 'Dynamic stretch' : 'Stretch') : KIND_LABEL[s.kind]
   return `${what} for the ${main}${extra}.`
 }

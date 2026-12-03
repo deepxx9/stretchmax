@@ -31,6 +31,8 @@ export interface Course {
   who: string
   phases: CoursePhase[]
   notes: NoteSection[]
+  /** Strength work to add to your next workout (from the exercise library). */
+  strength?: { intro: string; items: CourseItem[] }
   sources?: { label: string; url: string }[]
   disclaimer?: string
 }
@@ -82,6 +84,15 @@ export const COURSES: Course[] = [
         ],
       },
     ],
+    strength: {
+      intro: 'Stretching pairs best with a little strength. Two or three times a week, add these to a workout (or do them straight after your 5 minutes).',
+      items: [
+        { id: 'bodyweight-squat', dose: '2 × 12' },
+        { id: 'incline-push-up-medium', dose: '2 × 10' },
+        { id: 'butt-lift-bridge', dose: '2 × 12' },
+        { id: 'dead-bug', dose: '2 × 8 each side' },
+      ],
+    },
     notes: [
       {
         title: 'How to make it stick',
@@ -131,6 +142,15 @@ export const COURSES: Course[] = [
         ],
       },
     ],
+    strength: {
+      intro: 'Sitting weakens the upper back and glutes. Add these to your next workout to hold the posture the stretches open up.',
+      items: [
+        { id: 'band-pull-apart', dose: '3 × 15', cue: 'Squeeze the shoulder blades together, don’t shrug.' },
+        { id: 'external-rotation-with-band', dose: '2 × 12 each side' },
+        { id: 'butt-lift-bridge', dose: '3 × 12' },
+        { id: 'dead-bug', dose: '2 × 8 each side' },
+      ],
+    },
     notes: [
       {
         title: 'Through the workday',
@@ -203,6 +223,15 @@ export const COURSES: Course[] = [
         ],
       },
     ],
+    strength: {
+      intro: 'Build the strength behind the positions. Add these to your next workout: slow, controlled, feet close and inner ankle high.',
+      items: [
+        { id: 'single-leg-hinge', cue: 'Arch up, knee soft, hips square.' },
+        { id: 'slow-step-down' },
+        { id: 'bodyweight-squat', dose: '3 × 8, feet close', cue: 'Feet about a fist apart, inner ankles high: squat only as deep as you can keep the arch.' },
+        { id: 'heel-raise-ball-squeeze' },
+      ],
+    },
     notes: [
       {
         title: 'The core ideas',
@@ -305,6 +334,17 @@ export const COURSES: Course[] = [
         ],
       },
     ],
+    strength: {
+      intro: 'Once you’re through weeks 1–2, add these to your next leg workout (2–3 times a week). Single-leg and slow beats heavy.',
+      items: [
+        { id: 'step-up-with-knee-raise', dose: '3 × 8 each leg', cue: 'Knee tracks over the 2nd toe, arch up, and don’t snap the standing knee straight at the top.' },
+        { id: 'squats-with-bands', dose: '3 × 10', cue: 'Band above the knees: push the knees out against it the whole time.' },
+        { id: 'monster-walk', dose: '3 × 10 steps each way' },
+        { id: 'single-leg-glute-bridge', dose: '3 × 10 each side' },
+        { id: 'calf-raises-with-bands', dose: '3 × 12', cue: 'Rise through the big toe; ankles don’t roll out.' },
+        { id: 'ball-leg-curl', dose: '3 × 10', cue: 'Strong hamstrings protect a hyperextending knee.' },
+      ],
+    },
     notes: [
       {
         title: 'What’s going on',

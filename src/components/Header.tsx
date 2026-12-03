@@ -1,5 +1,5 @@
 import { NavLink, Link } from 'react-router-dom'
-import { BookOpen, CalendarCheck, Home, Moon, PersonStanding, Sun, UserRound } from 'lucide-react'
+import { BookOpen, CalendarCheck, Home, Moon, PersonStanding, Sun, UserRound, Zap } from 'lucide-react'
 import { Logo } from './Logo'
 import { useTheme } from '../lib/theme'
 import { displayName, useAuth } from '../lib/auth'
@@ -28,6 +28,10 @@ export function Header() {
               {n.label}
             </NavLink>
           ))}
+          <NavLink to="/massage-gun" className="top-nav-link top-nav-wide">
+            <Zap size={18} aria-hidden="true" strokeWidth={2.5} />
+            Massage gun
+          </NavLink>
         </nav>
         {auth.status === 'signed-in' ? (
           <Link to="/me" className="header-avatar" aria-label={`Signed in as ${displayName(auth)}`} title={displayName(auth)}>

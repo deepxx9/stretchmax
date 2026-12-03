@@ -191,7 +191,8 @@
 }
 .footer-inner nav {
   display: flex;
-  gap: var(--s4);
+  flex-wrap: wrap;
+  gap: 0 var(--s4);
 }
 .footer-inner nav a {
   font-weight: 700;
@@ -2448,3 +2449,303 @@ a.chip {
   background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgba(17, 17, 17, 0.08) 6px 12px);
 }
 .route-loading { min-height: 60vh; }
+.strength {
+  padding: var(--s5);
+}
+.strength-intro {
+  color: var(--text-soft);
+  margin-bottom: var(--s4);
+  max-width: 70ch;
+}
+.strength-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+}
+.strength-list > * {
+  min-width: 0;
+}
+.library-note {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  margin-bottom: var(--s4);
+  padding: var(--s3) var(--s4);
+  background: color-mix(in srgb, var(--blue) 22%, var(--surface));
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.library-note svg {
+  flex: none;
+  margin-top: 3px;
+}
+.library-note a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 700;
+}
+.explore-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  margin-top: var(--s5);
+}
+.kind-isometric {
+  background: var(--blue);
+  color: var(--on-block);
+}
+.kind-exercise,
+.kind-drill {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* ─── Step-by-step diagrams (experimental) ─────────────────────────────── */
+.demo-exp {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: var(--surface);
+  box-shadow: 2px 2px 0 var(--shadow-ink);
+  font-size: 0.75rem;
+}
+.demo-caption {
+  margin: var(--s3) 0 0;
+  min-height: 3em;
+  font-weight: 500;
+}
+.howto-steps ol.diagram-steps {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--s4);
+}
+.howto-steps li.diagram-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+}
+.diagram-step img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--shadow-ink);
+  background: var(--surface-2);
+}
+.diagram-step p {
+  display: flex;
+  gap: var(--s2);
+  align-items: flex-start;
+  margin: 0;
+}
+.diagram-step .step-n {
+  width: 30px;
+  height: 30px;
+}
+.diagram-step-h {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+.experimental-note {
+  display: flex;
+  gap: var(--s2);
+  align-items: flex-start;
+  margin: 0 0 var(--s4);
+  padding: var(--s3);
+  border: 2px dashed var(--ink);
+  border-radius: var(--radius);
+  font-size: 0.95rem;
+  color: var(--text-soft);
+}
+.experimental-note .tag {
+  flex: none;
+}
+.video-search {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s2) var(--s3);
+  align-items: center;
+  margin-top: var(--s4);
+  padding: var(--s3) var(--s4);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.video-search p {
+  margin: 0;
+}
+.video-search-links {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+@media (min-width: 640px) {
+  .video-search {
+    grid-template-columns: auto 1fr auto;
+  }
+  .video-search-links {
+    grid-column: auto;
+  }
+}
+
+/* ─── Massage gun guide ────────────────────────────────────────────────── */
+.top-nav-wide {
+  display: none;
+}
+@media (min-width: 1180px) {
+  .top-nav-wide {
+    display: inline-flex;
+  }
+}
+.gun-hero {
+  padding-top: var(--s5);
+  max-width: 760px;
+}
+.gun-hero h1 {
+  font-size: clamp(2.2rem, 6vw, 3.6rem);
+  margin: var(--s2) 0 var(--s3);
+}
+.gun-lead {
+  font-size: 1.15rem;
+  color: var(--text-soft);
+  margin: 0 0 var(--s4);
+}
+.gun-goals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-bottom: var(--s4);
+}
+.gun-plan {
+  display: grid;
+  gap: var(--s4);
+}
+.gun-plan > * {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .gun-plan {
+    grid-template-columns: 1fr 1.1fr;
+    align-items: start;
+  }
+}
+.gun-map {
+  padding: var(--s4);
+}
+.gun-maps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+}
+.gun-maps .bodymap {
+  max-height: 380px;
+}
+.gun-legend li {
+  gap: var(--s2);
+}
+.gun-steps {
+  padding: var(--s5);
+}
+.gun-steps h3 {
+  font-size: 1.6rem;
+  margin: var(--s1) 0 var(--s3);
+}
+.gun-step-list {
+  list-style: none;
+  padding: 0;
+  margin: var(--s4) 0;
+  display: grid;
+  gap: var(--s3);
+}
+.gun-step-list li {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+}
+.gun-then {
+  font-weight: 700;
+  margin: 0 0 var(--s2);
+}
+.gun-stretch-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gun-basics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: var(--s3);
+  margin: 0;
+}
+.gun-basics .card {
+  padding: var(--s4);
+}
+.gun-basics dt {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin-bottom: var(--s1);
+}
+.gun-basics dd {
+  margin: 0;
+  color: var(--text-soft);
+}
+.gun-two {
+  display: grid;
+  gap: var(--s4);
+  margin-top: var(--s6);
+}
+.gun-two > * {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .gun-two {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+.gun-heads,
+.gun-avoid {
+  padding: var(--s5);
+}
+.gun-heads ul,
+.gun-avoid ul {
+  list-style: none;
+  margin: var(--s3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s3);
+}
+.gun-heads li,
+.gun-avoid li {
+  display: grid;
+  gap: 2px;
+}
+.gun-heads li span,
+.gun-avoid li span {
+  color: var(--text-soft);
+}
+.gun-avoid {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 85%, var(--danger, #e5484d));
+}
+.gun-warn {
+  margin-top: var(--s5);
+}
+.gun-warn h2 {
+  font-size: 1.2rem;
+  margin: 0 0 var(--s2);
+}
+.gun-warn ul {
+  margin: 0;
+  padding-left: 1.2em;
+}

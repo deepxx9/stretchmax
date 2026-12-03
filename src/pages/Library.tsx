@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Search, SlidersHorizontal, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, Info, Search, SlidersHorizontal, X } from 'lucide-react'
 import { StretchCard } from '../components/StretchCard'
 import { REGIONS, REGION_BY_ID, type RegionId } from '../data/regions'
 import {
   EQUIPMENT_LABEL,
   LEVEL_LABEL,
   POSITION_LABEL,
-  STRETCHES,
+  EXERCISES,
+  LIBRARY,
   type Equipment,
   type Kind,
   type Level,
@@ -16,21 +18,41 @@ import {
 
 const list = (v: string | null) => (v ? v.split(',').filter(Boolean) : [])
 
-export default function Library() {
+const KIND_PLURAL: Record<Kind, string> = { stretch: 'Stretches', isometric: 'Isometrics', exercise: 'Exercises', drill: 'Drills' }
+
+const MODES = {
+  main: {
+    pool: LIBRARY,
+    kinds: ['stretch', 'isometric'] as Kind[],
+    title: 'Stretches & isometrics',
+    lede: 'Everything you can do at home with no gym. Search by name, muscle or body part, then narrow it down by difficulty, position and gear.',
+    docTitle: 'Library',
+  },
+  exercises: {
+    pool: EXERCISES,
+    kinds: ['exercise', 'drill'] as Kind[],
+    title: 'Exercise library',
+    lede: 'At-home strength exercises and rehab drills (bodyweight, bands, a ball) to pair with your stretching. Add a few to your next workout.',
+    docTitle: 'Exercise library',
+  },
+}
+
+export default function Library({ mode = 'main' }: { mode?: keyof typeof MODES }) {
+  const M = MODES[mode]
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const regions = list(params.get('regions')).filter((r) => r in REGION_BY_ID) as RegionId[]
   const levels = list(params.get('level')).map(Number) as Level[]
   const positions = list(params.get('position')) as Position[]
   const equipment = list(params.get('gear')) as Equipment[]
-  const kind = (['stretch', 'exercise'].includes(params.get('type') ?? '') ? params.get('type') : 'all') as Kind | 'all'
+  const kind = (M.kinds.includes(params.get('type') as Kind) ? params.get('type') : 'all') as Kind | 'all'
   const [limit, setLimit] = useState(48)
 
   const [filtersOpen, setFiltersOpen] = useState(false)
 
   useEffect(() => {
-    document.title = 'Library · StretchMax'
-  }, [])
+    document.title = `${M.docTitle} · StretchMax`
+  }, [M.docTitle])
 
   const update = (key: string, value: string[] | string) => {
     const next = new URLSearchParams(params)
@@ -44,7 +66,7 @@ export default function Library() {
 
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase()
-    return STRETCHES.filter((s) => {
+    return M.pool.filter((s) => {
       if (kind !== 'all' && s.kind !== kind) return false
       if (needle) {
         const hay = [s.name, ...s.muscles, ...s.secondaryMuscles, ...s.steps, ...s.regions.map((r) => REGION_BY_ID[r].name), ...s.regions.map((r) => REGION_BY_ID[r].muscles)]
@@ -64,7 +86,7 @@ export default function Library() {
       const pb = regions.some((r) => b.regions.includes(r)) ? 0 : 1
       return pa - pb
     })
-  }, [q, regions, levels, positions, equipment, kind])
+  }, [q, regions, levels, positions, equipment, kind, M.pool])
 
   // reset paging when the query changes
   const sig = [q, kind, ...regions, ...levels, ...positions, ...equipment].join('|')
@@ -73,10 +95,12 @@ export default function Library() {
     setLastSig(sig)
     setLimit(48)
   }
-  const counts = useMemo(
-    () => ({ all: STRETCHES.length, stretch: STRETCHES.filter((s) => s.kind === 'stretch').length, exercise: STRETCHES.filter((s) => s.kind === 'exercise').length }),
-    [],
-  )
+  const counts = useMemo(() => {
+    const c: Record<string, number> = { all: M.pool.length }
+    for (const k of M.kinds) c[k] = M.pool.filter((s) => s.kind === k).length
+    return c
+  }, [M])
+  const gearUsed = useMemo(() => (Object.keys(EQUIPMENT_LABEL) as Equipment[]).filter((g) => M.pool.some((s) => s.equipment === g)), [M])
 
   const filterCount = regions.length + levels.length + positions.length + equipment.length
   const activeCount = filterCount + (q ? 1 : 0)
@@ -84,16 +108,38 @@ export default function Library() {
   return (
     <div className="container">
       <header className="page-head">
-        <p className="eyebrow">Library</p>
-        <h1>Every stretch &amp; exercise</h1>
-        <p className="lede">Real-person demos for every move. Search by name, muscle or body part, then narrow it down by difficulty, position and gear.</p>
+        <p className="eyebrow">{mode === 'main' ? 'Library' : 'Strength'}</p>
+        <h1>{M.title}</h1>
+        <p className="lede">{M.lede}</p>
       </header>
+
+      {mode === 'main' ? (
+        <p className="library-note">
+          <Info size={18} aria-hidden="true" strokeWidth={2.5} />
+          <span>
+            This library is <strong>only stretches and isometric holds</strong>. Looking for strength work to pair with them?{' '}
+            <Link to="/exercises">
+              See the exercise library <ArrowRight size={14} aria-hidden="true" strokeWidth={2.5} />
+            </Link>
+          </span>
+        </p>
+      ) : (
+        <p className="library-note">
+          <Info size={18} aria-hidden="true" strokeWidth={2.5} />
+          <span>
+            Strength work lives here, separate from the stretches. StretchMax isn’t a gym tracker: these are at-home moves used in our courses.{' '}
+            <Link to="/library">
+              Back to stretches &amp; isometrics <ArrowRight size={14} aria-hidden="true" strokeWidth={2.5} />
+            </Link>
+          </span>
+        </p>
+      )}
 
       <div className={`filters card ${filtersOpen ? 'is-open' : ''}`}>
         <div className="seg kind-seg" role="group" aria-label="Show">
-          {(['all', 'stretch', 'exercise'] as const).map((k) => (
+          {(['all', ...M.kinds] as const).map((k) => (
             <button key={k} type="button" aria-pressed={kind === k} onClick={() => update('type', k === 'all' ? '' : k)}>
-              {k === 'all' ? 'All' : k === 'stretch' ? 'Stretches' : 'Exercises'} <span className="count">{counts[k]}</span>
+              {k === 'all' ? 'All' : KIND_PLURAL[k as Kind]} <span className="count">{counts[k]}</span>
             </button>
           ))}
         </div>
@@ -167,7 +213,7 @@ export default function Library() {
           <fieldset className="filter-row">
             <legend>Gear</legend>
             <div className="chip-row">
-              {(Object.keys(EQUIPMENT_LABEL) as Equipment[]).map((g) => (
+              {gearUsed.map((g) => (
                 <button key={g} type="button" className="chip" aria-pressed={equipment.includes(g)} onClick={() => toggle('gear', equipment, g)}>
                   {EQUIPMENT_LABEL[g]}
                 </button>
@@ -181,7 +227,7 @@ export default function Library() {
       <div className="results-bar">
         <p role="status" aria-live="polite">
           <SlidersHorizontal size={16} aria-hidden="true" strokeWidth={2.5} />
-          <strong>{results.length}</strong> {kind === 'exercise' ? (results.length === 1 ? 'exercise' : 'exercises') : kind === 'stretch' ? (results.length === 1 ? 'stretch' : 'stretches') : results.length === 1 ? 'move' : 'moves'}
+          <strong>{results.length}</strong> {results.length === 1 ? 'result' : 'results'}
         </p>
         {activeCount ? (
           <button type="button" className="btn" onClick={() => setParams(new URLSearchParams(), { replace: true })}>

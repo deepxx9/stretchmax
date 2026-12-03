@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarCheck, Crown, Lock, Sparkles, Trophy, UserRound } from 'lucide-react'
-import { STRETCHES, STRETCH_BY_ID, stretchesForRegion } from '../data/stretches'
+import { ArrowRight, CalendarCheck, Crown, Lock, Sparkles, Trophy, UserRound, Zap } from 'lucide-react'
+import { LIBRARY, MAIN_KINDS, STRETCHES, STRETCH_BY_ID, stretchesForRegion } from '../data/stretches'
 import { REGIONS, REGION_BY_ID, type RegionId } from '../data/regions'
 import { BodyMap, REGIONS_ON_SIDE, type MapSide } from '../components/BodyMap'
 import { StretchCard, StretchRow } from '../components/StretchCard'
@@ -57,7 +57,7 @@ function Finder() {
   const [region, setRegion] = useState<RegionId>('hamstrings')
   const counts = useMemo(() => regionCounts(), [])
   const info = REGION_BY_ID[region]
-  const { primary, secondary } = stretchesForRegion(region)
+  const { primary, secondary } = stretchesForRegion(region, MAIN_KINDS)
   const list = [...primary, ...secondary]
 
   const pick = (r: RegionId) => {
@@ -144,7 +144,7 @@ export default function Home() {
               Find my stretch <ArrowRight size={20} aria-hidden="true" strokeWidth={2.5} />
             </a>
             <Link to="/library" className="btn btn-lg">
-              Browse all {STRETCHES.length} moves
+              Browse all {LIBRARY.length}
             </Link>
           </div>
           <ul className="hero-facts" aria-label="At a glance">
@@ -152,7 +152,7 @@ export default function Home() {
               <strong>{STRETCHES.filter((s) => s.kind === 'stretch').length}</strong> stretches
             </li>
             <li>
-              <strong>{STRETCHES.filter((s) => s.kind === 'exercise').length}</strong> exercises
+              <strong>{STRETCHES.filter((s) => s.kind === 'isometric').length}</strong> isometric holds
             </li>
             <li>
               <strong>{REGIONS.length}</strong> body zones
@@ -222,6 +222,15 @@ export default function Home() {
               </Link>
             </li>
           ))}
+          <li>
+            <Link to="/massage-gun" className="fix-tile block-toned tone-pink">
+              <span>
+                <strong>Massage gun guide</strong>
+                <small>Where to point it, for how long</small>
+              </span>
+              <Zap size={22} aria-hidden="true" strokeWidth={2.5} />
+            </Link>
+          </li>
         </ul>
       </section>
 

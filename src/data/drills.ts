@@ -5,16 +5,17 @@ import type { Stretch } from './stretches'
  * VMO isometrics, gait drills). No photos: the UI shows the anatomy map instead.
  * Sources informing these are listed per course in courses.ts.
  */
-type Drill = Omit<Stretch, 'kind' | 'source' | 'media'> & { tips?: string[] }
+type Drill = Omit<Stretch, 'source' | 'media'> & { tips?: string[] }
 
-const D = (d: Drill): Stretch => ({ ...d, kind: 'exercise', source: 'stretchmax', media: 'none' })
+const D = (d: Drill): Stretch => ({ ...d, source: 'stretchmax', media: 'none' })
 
 export const DRILLS: Stretch[] = [
   // ── Foot & ankle ───────────────────────────────────────────────────────────
   D({
     id: 'short-foot',
+    kind: 'isometric',
     name: 'Short Foot (Arch Lift)',
-    category: 'drill',
+    category: 'stretchmax',
     regions: ['ankles'],
     secondary: ['calves'],
     muscles: ['foot intrinsics'],
@@ -36,8 +37,9 @@ export const DRILLS: Stretch[] = [
   }),
   D({
     id: 'toe-yoga',
+    kind: 'drill',
     name: 'Toe Yoga',
-    category: 'drill',
+    category: 'stretchmax',
     regions: ['ankles'],
     secondary: [],
     muscles: ['foot intrinsics'],
@@ -58,8 +60,9 @@ export const DRILLS: Stretch[] = [
   }),
   D({
     id: 'heel-raise-ball-squeeze',
+    kind: 'exercise',
     name: 'Heel Raise with Ball Squeeze',
-    category: 'drill',
+    category: 'stretchmax',
     regions: ['calves', 'ankles'],
     secondary: [],
     muscles: ['calves', 'tibialis posterior'],
@@ -81,8 +84,9 @@ export const DRILLS: Stretch[] = [
   }),
   D({
     id: 'single-leg-balance-tripod',
+    kind: 'isometric',
     name: 'Single-Leg Balance (Tripod Foot)',
-    category: 'drill',
+    category: 'stretchmax',
     regions: ['ankles', 'glutes'],
     secondary: ['hips'],
     muscles: ['foot intrinsics', 'gluteus medius'],
@@ -106,8 +110,9 @@ export const DRILLS: Stretch[] = [
   // ── Knee: VMO + hyperextension control ────────────────────────────────────
   D({
     id: 'quad-set',
+    kind: 'isometric',
     name: 'Quad Set (Bed Isometric)',
-    category: 'drill',
+    category: 'stretchmax',
     regions: ['quads'],
     secondary: [],
     muscles: ['vastus medialis (VMO)', 'quadriceps'],
@@ -132,8 +137,9 @@ export const DRILLS: Stretch[] = [
   }),
   D({
     id: 'short-arc-quad',
+    kind: 'exercise',
     name: 'Short-Arc Quad',
-    category: 'drill',
+    category: 'stretchmax',
     regions: ['quads'],
     secondary: [],
     muscles: ['vastus medialis (VMO)'],
@@ -154,8 +160,9 @@ export const DRILLS: Stretch[] = [
   }),
   D({
     id: 'banded-tke',
+    kind: 'exercise',
     name: 'Banded Terminal Knee Extension',
-    category: 'drill',
+    category: 'stretchmax',
     regions: ['quads'],
     secondary: ['glutes'],
     muscles: ['vastus medialis (VMO)', 'quadriceps'],
@@ -177,8 +184,9 @@ export const DRILLS: Stretch[] = [
   }),
   D({
     id: 'wall-sit-ball-squeeze',
+    kind: 'isometric',
     name: 'Wall Sit with Ball Squeeze',
-    category: 'drill',
+    category: 'stretchmax',
     regions: ['quads', 'hips'],
     secondary: ['glutes'],
     muscles: ['quadriceps', 'adductors'],
@@ -199,8 +207,9 @@ export const DRILLS: Stretch[] = [
   }),
   D({
     id: 'soft-knee-stance',
+    kind: 'isometric',
     name: 'Soft-Knee Stance Drill',
-    category: 'drill',
+    category: 'stretchmax',
     regions: ['quads', 'hamstrings'],
     secondary: ['ankles'],
     muscles: ['hamstrings', 'quadriceps'],
@@ -222,8 +231,9 @@ export const DRILLS: Stretch[] = [
   }),
   D({
     id: 'single-leg-hinge',
+    kind: 'exercise',
     name: 'Single-Leg Hinge (Bodyweight RDL)',
-    category: 'drill',
+    category: 'stretchmax',
     regions: ['hamstrings', 'glutes'],
     secondary: ['ankles'],
     muscles: ['hamstrings', 'gluteus maximus'],
@@ -245,8 +255,9 @@ export const DRILLS: Stretch[] = [
   }),
   D({
     id: 'slow-step-down',
+    kind: 'exercise',
     name: 'Slow Step-Down',
-    category: 'drill',
+    category: 'stretchmax',
     regions: ['quads', 'glutes'],
     secondary: ['ankles', 'hips'],
     muscles: ['quadriceps', 'gluteus medius'],
@@ -270,8 +281,9 @@ export const DRILLS: Stretch[] = [
   // ── Hips ───────────────────────────────────────────────────────────────────
   D({
     id: 'clamshell',
+    kind: 'exercise',
     name: 'Clamshell',
-    category: 'drill',
+    category: 'stretchmax',
     regions: ['glutes'],
     secondary: ['hips'],
     muscles: ['gluteus medius'],
@@ -292,8 +304,9 @@ export const DRILLS: Stretch[] = [
   }),
   D({
     id: 'side-lying-hip-abduction',
+    kind: 'exercise',
     name: 'Side-Lying Hip Abduction',
-    category: 'drill',
+    category: 'stretchmax',
     regions: ['glutes', 'hips'],
     secondary: [],
     muscles: ['gluteus medius'],
@@ -317,8 +330,9 @@ export const DRILLS: Stretch[] = [
   // ── Gait foundations (GOATA-inspired) ──────────────────────────────────────
   D({
     id: 'feet-close-stance',
+    kind: 'isometric',
     name: 'Feet-Close Stance (Inner Ankle High)',
-    category: 'drill',
+    category: 'stretchmax',
     regions: ['ankles', 'hips'],
     secondary: ['glutes'],
     muscles: ['foot intrinsics', 'tibialis posterior'],
@@ -340,8 +354,9 @@ export const DRILLS: Stretch[] = [
   }),
   D({
     id: 'kneeling-rockers',
+    kind: 'drill',
     name: 'Kneeling Back Rockers',
-    category: 'drill',
+    category: 'stretchmax',
     regions: ['hips', 'ankles'],
     secondary: ['lower-back'],
     muscles: ['hips', 'ankles'],
@@ -362,8 +377,9 @@ export const DRILLS: Stretch[] = [
   }),
   D({
     id: 'stable-foot-march',
+    kind: 'drill',
     name: 'Stable-Foot March',
-    category: 'drill',
+    category: 'stretchmax',
     regions: ['ankles', 'hips'],
     secondary: ['glutes'],
     muscles: ['foot intrinsics', 'hip rotators'],
@@ -384,8 +400,9 @@ export const DRILLS: Stretch[] = [
   }),
   D({
     id: 'quiet-heel-walk',
+    kind: 'drill',
     name: 'Quiet-Heel Walk',
-    category: 'drill',
+    category: 'stretchmax',
     regions: ['ankles', 'calves'],
     secondary: ['glutes'],
     muscles: ['foot intrinsics', 'calves'],
@@ -406,8 +423,9 @@ export const DRILLS: Stretch[] = [
   }),
   D({
     id: 'gait-video-check',
+    kind: 'drill',
     name: 'Gait Video Check',
-    category: 'drill',
+    category: 'stretchmax',
     regions: ['ankles'],
     secondary: ['quads'],
     muscles: ['whole leg'],
@@ -424,6 +442,79 @@ export const DRILLS: Stretch[] = [
       'Play it back at 0.25× speed.',
       'Watch the ankle as weight goes onto it: does the inner ankle drop? Does the knee dive inward?',
       'Save the clip and compare each week. That’s how you’ll see real progress.',
+    ],
+  }),
+
+  // ── More isometrics ────────────────────────────────────────────────────────
+  D({
+    id: 'glute-bridge-hold',
+    kind: 'isometric',
+    name: 'Glute Bridge Hold',
+    category: 'stretchmax',
+    regions: ['glutes'],
+    secondary: ['hamstrings', 'core'],
+    muscles: ['gluteus maximus'],
+    secondaryMuscles: ['hamstrings', 'core'],
+    level: 1,
+    position: 'floor',
+    equipment: 'none',
+    perSide: false,
+    dynamic: false,
+    hold: 30,
+    dose: '3 × 30s',
+    steps: [
+      'Lie on your back, knees bent, feet flat and hip-width apart, arms by your sides.',
+      'Squeeze your glutes and lift your hips until knees, hips and shoulders form a straight line.',
+      'Hold. Keep the ribs down and the knees pointing straight ahead, not falling in.',
+      'Lower slowly and rest 20 seconds between holds.',
+    ],
+    tips: ['Feel it in the hamstrings or lower back instead? Walk your feet a little closer and squeeze the glutes harder.'],
+  }),
+  D({
+    id: 'split-squat-hold',
+    kind: 'isometric',
+    name: 'Split Squat Hold',
+    category: 'stretchmax',
+    regions: ['quads', 'glutes'],
+    secondary: ['hips'],
+    muscles: ['quadriceps', 'gluteus maximus'],
+    secondaryMuscles: ['adductors'],
+    level: 2,
+    position: 'standing',
+    equipment: 'none',
+    perSide: true,
+    dynamic: false,
+    hold: 30,
+    dose: '3 × 30s each side',
+    steps: [
+      'Stand in a long split stance, feet hip-width apart (like on train tracks, not a tightrope).',
+      'Lower until the front thigh is roughly parallel and the back knee hovers above the floor.',
+      'Front knee over the 2nd–3rd toe, front arch lifted, torso tall.',
+      'Hold, breathing steadily, then switch legs.',
+    ],
+    tips: ['Hold a wall or chair for balance. Pain-free depth only.'],
+  }),
+  D({
+    id: 'adductor-squeeze',
+    kind: 'isometric',
+    name: 'Adductor Ball Squeeze',
+    category: 'stretchmax',
+    regions: ['hips'],
+    secondary: ['core'],
+    muscles: ['adductors'],
+    secondaryMuscles: ['core'],
+    level: 1,
+    position: 'floor',
+    equipment: 'ball',
+    perSide: false,
+    dynamic: false,
+    hold: 10,
+    dose: '5 × 10s',
+    steps: [
+      'Lie on your back, knees bent, feet flat. Place a ball or firm pillow between your knees.',
+      'Squeeze the knees together at about 70% effort.',
+      'Hold 10 seconds while breathing normally. Don’t hold your breath.',
+      'Relax for 10 seconds and repeat.',
     ],
   }),
 ]

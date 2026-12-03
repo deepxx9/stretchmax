@@ -24,15 +24,24 @@ OUT_JSON = ROOT / 'src' / 'data' / 'stretches.json'
 OUT_IMG = ROOT / 'public' / 'stretches'
 IMG_WIDTH = 720
 
-# Stretching-category entries that are really drills: kept, but as exercises.
-MOBILITY_DRILLS = {
-    'Ankle Circles', 'Arm Circles', 'Elbow Circles', 'Hip Circles (prone)', 'Inchworm', 'Knee Circles',
-    'Shoulder Circles', 'Standing Hip Circles', 'Wrist Circles', 'Torso Rotation', 'Front Leg Raises',
-    'Side Leg Raises', 'Rear Leg Raises', 'Superman', 'Standing Pelvic Tilt', 'Pelvic Tilt Into Bridge',
+# Joint circles are mobility: they stay in the main library as dynamic stretches.
+MOBILITY = {
+    'Ankle Circles', 'Arm Circles', 'Elbow Circles', 'Hip Circles (prone)', 'Knee Circles',
+    'Shoulder Circles', 'Standing Hip Circles', 'Wrist Circles', 'Torso Rotation',
 }
-# Exercises (non-stretching categories) are included when they need little or no gear.
+# Stretching-category entries that are really strength drills: exercise library.
+STRENGTH_DRILLS = {
+    'Inchworm', 'Front Leg Raises', 'Side Leg Raises', 'Rear Leg Raises', 'Superman',
+    'Standing Pelvic Tilt', 'Pelvic Tilt Into Bridge',
+}
+# Held, static strength: main library alongside the stretches.
+ISOMETRICS = {
+    'Plank', 'Side Bridge', 'Isometric Neck Exercise - Front And Back', 'Isometric Neck Exercise - Sides',
+    'Isometric Chest Squeezes',
+}
+# The separate at-home exercise library: bodyweight, bands and a ball only (no gym gear).
 EXERCISE_CATEGORIES = {'strength', 'plyometrics', 'cardio'}
-EXERCISE_EQUIPMENT = {'body only', 'bands', None, 'dumbbell', 'kettlebells', 'exercise ball', 'medicine ball'}
+EXERCISE_EQUIPMENT = {'body only', 'bands', None, 'exercise ball'}
 EXERCISE_EXCLUDE = {'Stomach Vacuum'}
 
 # Not stretches (strength / cardio drills), foam rolling, or off-style photos.
@@ -112,10 +121,12 @@ def per_side(text: str) -> bool:
 def main():
     data = json.loads((SRC / 'dist' / 'exercises.json').read_text())
     def kind_of(e):
+        if e['name'] in ISOMETRICS:
+            return 'isometric'
         if e['category'] == 'stretching' and '-SMR' not in e['name']:
-            if e['name'] in MOBILITY_DRILLS:
+            if e['name'] in STRENGTH_DRILLS:
                 return 'exercise'
-            if e['name'] not in EXCLUDE:
+            if e['name'] in MOBILITY or e['name'] not in EXCLUDE:
                 return 'stretch'
             return None
         if (e['category'] in EXERCISE_CATEGORIES and e['equipment'] in EXERCISE_EQUIPMENT
@@ -134,7 +145,7 @@ def main():
             continue
         seen.add(sid)
         text = ' '.join(e['instructions'])
-        mapping = {**MUSCLE_TO_REGION, **(EXERCISE_MUSCLE_OVERRIDE if kind == 'exercise' else {})}
+        mapping = {**MUSCLE_TO_REGION, **(EXERCISE_MUSCLE_OVERRIDE if kind != 'stretch' else {})}
         primary = uniq(mapping[m] for m in e['primaryMuscles'] if m in mapping)
         secondary = [r for r in uniq(mapping[m] for m in e['secondaryMuscles'] if m in mapping) if r not in primary]
         if ANKLE_WORDS.search(e['name']) and 'ankles' not in primary:
@@ -155,14 +166,18 @@ def main():
             im.resize((IMG_WIDTH, h), Image.LANCZOS).save(target, 'WEBP', quality=72, method=6)
 
         side = per_side(text)
-        if kind == 'stretch':
+        if kind == 'stretch' and e['name'] in MOBILITY:
+            dose, hold = '10 each direction', 30
+        elif kind == 'stretch':
             dose = None
             hold = 20 if dynamic else (30 if level == 1 else 40)
+        elif kind == 'isometric':
+            dose, hold = ('3 × 20s each side' if side else '3 × 20s'), 20
         elif e['category'] == 'cardio':
             dose, hold = '2–3 min', 120
         elif e['category'] == 'plyometrics':
             dose, hold = '3 × 6' + (' each side' if side else ''), 45
-        elif e['name'] in MOBILITY_DRILLS:
+        elif e['name'] in STRENGTH_DRILLS:
             dose, hold = '2 × 10' + (' each side' if side else ''), 30
         else:
             dose, hold = '3 × 10' + (' each side' if side else ''), 45
@@ -188,8 +203,15 @@ def main():
         })
     out.sort(key=lambda s: s['name'])
     OUT_JSON.write_text(json.dumps(out, indent=1, ensure_ascii=False) + '\n')
-    n_st = sum(1 for o in out if o['kind'] == 'stretch')
-    print(f'{n_st} stretches + {len(out) - n_st} exercises written to {OUT_JSON.relative_to(ROOT)}')
+    # drop photos for moves no longer in the library
+    keep = {o['id'] for o in out}
+    for d in OUT_IMG.iterdir():
+        if d.is_dir() and d.name not in keep:
+            for f in d.iterdir():
+                f.unlink()
+            d.rmdir()
+    from collections import Counter
+    print(dict(Counter(o['kind'] for o in out)), 'written to', OUT_JSON.relative_to(ROOT))
 
 
 if __name__ == '__main__':

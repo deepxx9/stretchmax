@@ -1,17 +1,19 @@
 import { Link } from 'react-router-dom'
 import { Clock, Repeat, Users } from 'lucide-react'
-import { hasPhotos, photos, type Stretch } from '../data/stretches'
+import { KIND_LABEL, hasPhotos, photos, type Stretch } from '../data/stretches'
 import { MoveMap } from './MoveMap'
+import { diagramSteps } from '../data/diagrams'
 import { REGION_BY_ID } from '../data/regions'
 import { LevelPips } from './LevelPips'
 
 export function StretchCard({ s }: { s: Stretch }) {
   const home = REGION_BY_ID[s.regions[0]]
-  const [start, end] = photos(s)
+  const d = hasPhotos(s) ? null : diagramSteps(s)
+  const [start, end] = d ? [d[0], d[1] ?? d[0]] : photos(s)
   return (
     <Link to={`/stretch/${s.id}`} className={`stretch-card card tone-${home.tone}`}>
       <div className="stretch-card-photo">
-        {hasPhotos(s) ? (
+        {hasPhotos(s) || d ? (
           <>
             <img src={end} alt="" loading="lazy" width={720} height={480} />
             <img src={start} alt="" loading="lazy" width={720} height={480} className="alt" />
@@ -20,7 +22,7 @@ export function StretchCard({ s }: { s: Stretch }) {
           <MoveMap s={s} className="is-thumb" />
         )}
         <span className="tag is-toned stretch-card-region">{home.name}</span>
-        {s.kind === 'exercise' ? <span className="tag stretch-card-kind">{s.category === 'drill' ? 'Drill' : 'Exercise'}</span> : null}
+        {s.kind !== 'stretch' ? <span className={`tag stretch-card-kind kind-${s.kind}`}>{KIND_LABEL[s.kind]}</span> : null}
       </div>
       <div className="stretch-card-body">
         <h3>{s.name}</h3>
@@ -55,10 +57,11 @@ export function StretchCard({ s }: { s: Stretch }) {
 
 /** Compact row used in finder result lists. */
 export function StretchRow({ s }: { s: Stretch }) {
-  const [, end] = photos(s)
+  const d = hasPhotos(s) ? null : diagramSteps(s)
+  const end = d ? d[1] ?? d[0] : photos(s)[1]
   return (
     <Link to={`/stretch/${s.id}`} className="stretch-row">
-      {hasPhotos(s) ? (
+      {hasPhotos(s) || d ? (
         <img src={end} alt="" loading="lazy" width={120} height={80} />
       ) : (
         <span className={`row-drill block-toned tone-${REGION_BY_ID[s.regions[0]].tone}`} aria-hidden="true">
