@@ -71,3 +71,10 @@ create policy "holds: delete own" on public.holds
   for delete to authenticated using ((select auth.uid()) = user_id);
 
 -- No update policy: a logged hold is immutable.
+
+-- ─── Table privileges ──────────────────────────────────────────────────────
+-- Newer Supabase projects don't auto-grant table access to API roles.
+-- Signed-in users get exactly what the policies above need; anon gets nothing.
+grant usage on schema public to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, delete on public.holds to authenticated;
