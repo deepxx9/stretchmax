@@ -50,13 +50,13 @@ export function AccountCard() {
     return (
       <section id="account" className="card account-card block-toned tone-lilac" aria-labelledby="acct-h">
         <p className="account-kicker">
-          <CloudOff size={16} aria-hidden="true" strokeWidth={2.5} /> Saved on this device only
+          <CloudOff size={16} aria-hidden="true" strokeWidth={2.5} /> Not signed in
         </p>
-        <h2 id="acct-h">Save your progress</h2>
+        <h2 id="acct-h">Sync across devices</h2>
+        <p className="account-email">Right now your stretches live in this browser only. Sign in to keep them on every phone and computer.</p>
         {sent ? (
           <p className="account-sent" role="status">
-            <Mail size={18} aria-hidden="true" strokeWidth={2.5} /> Check <strong>{email}</strong> and tap the link to sign in. Your stretches here
-            come with you.
+            <Mail size={18} aria-hidden="true" strokeWidth={2.5} /> Check <strong>{email}</strong> and open the link <em>in this browser</em>. Your stretches here come with you.
           </p>
         ) : (
           <form className="account-form" onSubmit={sendLink}>
@@ -99,7 +99,7 @@ export function AccountCard() {
           </>
         ) : (
           <>
-            <Cloud size={16} aria-hidden="true" strokeWidth={2.5} /> Synced to your account
+            <Cloud size={16} aria-hidden="true" strokeWidth={2.5} /> Signed in · synced on all your devices
           </>
         )}
       </p>
