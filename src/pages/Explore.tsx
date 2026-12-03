@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowRight, MousePointerClick, X } from 'lucide-react'
 import { BodyMap, REGIONS_ON_SIDE, type MapSide } from '../components/BodyMap'
@@ -15,6 +15,19 @@ export default function Explore() {
     selected && !REGIONS_ON_SIDE.front.includes(selected) ? 'back' : 'front',
   )
   const counts = useMemo(() => regionCounts(), [])
+  const panelRef = useRef<HTMLDivElement>(null)
+  const firstRender = useRef(true)
+
+  // on narrow screens the results sit below the map — bring them into view
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
+    if (!selected || window.matchMedia('(min-width: 960px)').matches) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    panelRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  }, [selected])
 
   // flip the body automatically if the chosen region lives on the other side
   useEffect(() => {
@@ -55,7 +68,7 @@ export default function Explore() {
           </div>
         </div>
 
-        <div className="explore-panel">
+        <div className="explore-panel" ref={panelRef}>
           {info && list ? (
             <section aria-live="polite" aria-labelledby="region-h">
               <div className={`region-hero card block-toned tone-${info.tone}`}>

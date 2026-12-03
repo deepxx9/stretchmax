@@ -1496,14 +1496,57 @@ a.chip {
 /* dark theme: richer tint so zones stay saturated instead of muddy */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .bodymap.is-interactive .bm-idle {
-    fill: color-mix(in srgb, var(--tone) 62%, #141210);
+    fill: color-mix(in srgb, var(--tone) 74%, #141210);
   }
 }
 :root[data-theme='dark'] .bodymap.is-interactive .bm-idle {
-  fill: color-mix(in srgb, var(--tone) 62%, #141210);
+  fill: color-mix(in srgb, var(--tone) 74%, #141210);
 }
 @media (max-width: 560px) {
   .howto-maps {
     grid-template-columns: 1fr;
   }
+}
+
+/* ─── Iteration 3 fixes ────────────────────────────────────────────────── */
+/* any stretched zone lights up clearly; intensity grows with time spent */
+.bm-heat {
+  fill: var(--map-idle);
+}
+.bm-heat:not([style*='--heat: 0.00']) {
+  fill: color-mix(in srgb, var(--primary) calc(30% + var(--heat) * 70%), var(--map-idle));
+}
+
+/* ─── Iteration 4: collapsible filters on phones ───────────────────────── */
+.filter-panel {
+  display: grid;
+  gap: var(--s4);
+}
+.filters-toggle {
+  display: none;
+}
+.filters-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 2px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+@media (max-width: 767px) {
+  .filters-toggle {
+    display: inline-flex;
+    justify-self: start;
+  }
+  .filters:not(.is-open) .filter-panel {
+    display: none;
+  }
+}
+.explore-panel {
+  scroll-margin-top: calc(var(--header-h) + 12px);
 }

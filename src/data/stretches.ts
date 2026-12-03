@@ -68,13 +68,13 @@ export const STRETCHES: Stretch[] = [
     steps: [
       'Stand with feet hip-width apart, knees soft.',
       'Hinge forward from the hips, keeping the spine long at first.',
-      'Let the head and arms hang. Rest hands on shins, ankles or the floor.',
+      'Let the head hang heavy and hold the backs of your ankles or calves.',
       'Shift weight slightly toward the balls of your feet and breathe slowly.',
     ],
     cues: ['Bend the knees as much as you need', 'Hinge at the hips, not the waist', 'Nod “yes” and “no” to release the neck'],
     caution: 'Roll up slowly to avoid a head rush. Skip deep folds if you have a disc injury.',
     view: 'side',
-    poses: [STAND, { torso: [72, 24], head: 8, armN: [-12, -42], armF: [-16, -46], legN: [-8, -8], legF: [-8, -8], footN: 90, footF: 90 }],
+    poses: [STAND, { torso: [84, 14], head: -4, armN: [-30, -40], armF: [-34, -44], legN: [-6, -2], legF: [-6, -2], footN: 90, footF: 90 }],
     highlight: ['thighN', 'thighF', 'torsoLower'],
   },
   {

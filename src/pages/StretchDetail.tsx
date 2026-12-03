@@ -147,7 +147,7 @@ export default function StretchDetail() {
               </Link>
             ))}
           </div>
-          <HoldTimer stretch={s} />
+          <HoldTimer key={s.id} stretch={s} />
         </div>
       </div>
 

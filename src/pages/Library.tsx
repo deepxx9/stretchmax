@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { StretchCard } from '../components/StretchCard'
@@ -22,6 +22,8 @@ export default function Library() {
   const levels = list(params.get('level')).map(Number) as Level[]
   const positions = list(params.get('position')) as Position[]
   const equipment = list(params.get('gear')) as Equipment[]
+
+  const [filtersOpen, setFiltersOpen] = useState(false)
 
   useEffect(() => {
     document.title = 'Stretch library · StretchMax'
@@ -60,7 +62,8 @@ export default function Library() {
     })
   }, [q, regions, levels, positions, equipment])
 
-  const activeCount = regions.length + levels.length + positions.length + equipment.length + (q ? 1 : 0)
+  const filterCount = regions.length + levels.length + positions.length + equipment.length
+  const activeCount = filterCount + (q ? 1 : 0)
 
   return (
     <div className="container">
@@ -70,7 +73,7 @@ export default function Library() {
         <p className="lede">Search by name, muscle or body part — then narrow it down by difficulty, position and gear.</p>
       </header>
 
-      <div className="filters card">
+      <div className={`filters card ${filtersOpen ? 'is-open' : ''}`}>
         <label className="search" htmlFor="lib-search">
           <span className="sr-only">Search stretches</span>
           <Search size={20} aria-hidden="true" strokeWidth={2.5} />
@@ -84,6 +87,19 @@ export default function Library() {
           />
         </label>
 
+        <button
+          type="button"
+          className="btn filters-toggle"
+          aria-expanded={filtersOpen}
+          aria-controls="filter-panel"
+          onClick={() => setFiltersOpen((o) => !o)}
+        >
+          <SlidersHorizontal size={18} aria-hidden="true" strokeWidth={2.5} />
+          {filtersOpen ? 'Hide filters' : 'Filters'}
+          {filterCount ? <span className="filters-count">{filterCount}</span> : null}
+        </button>
+
+        <div id="filter-panel" className="filter-panel">
         <fieldset className="filter-row">
           <legend>Body part</legend>
           <div className="chip-row">
@@ -134,6 +150,7 @@ export default function Library() {
               ))}
             </div>
           </fieldset>
+        </div>
         </div>
       </div>
 

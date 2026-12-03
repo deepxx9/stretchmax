@@ -15,15 +15,6 @@ export function HoldTimer({ stretch }: { stretch: Stretch }) {
   const [message, setMessage] = useState('')
   const held = useRef(0)
 
-  // reset when navigating to another stretch
-  useEffect(() => {
-    setSide(1)
-    setLeft(stretch.hold)
-    setStatus('idle')
-    setMessage('')
-    held.current = 0
-  }, [stretch])
-
   useEffect(() => {
     if (status !== 'running') return
     const t = window.setInterval(() => {

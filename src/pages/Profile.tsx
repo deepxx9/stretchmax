@@ -16,6 +16,12 @@ function timeAgo(iso: string) {
   return `${Math.floor(diff / 86400)}d ago`
 }
 
+function fmtTime(sec: number) {
+  if (sec <= 0) return '—'
+  if (sec < 60) return `${Math.round(sec)}s`
+  return `${Math.round(sec / 60)}m`
+}
+
 export default function Profile() {
   const log = useActivity()
   const stats = useMemo(() => computeStats(log), [log])
@@ -140,7 +146,7 @@ export default function Profile() {
                 <span className="coverage-bar" aria-hidden="true">
                   <i className={`block-toned tone-${r.tone}`} style={{ width: `${heat[r.id] * 100}%` }} />
                 </span>
-                <span className="coverage-val">{Math.round(stats.regionSeconds[r.id] / 60)}m</span>
+                <span className="coverage-val">{fmtTime(stats.regionSeconds[r.id])}</span>
               </li>
             ))}
           </ul>
