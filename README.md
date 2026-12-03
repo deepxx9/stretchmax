@@ -43,7 +43,7 @@ Tap the muscle that's tight, watch a real person demo the stretch, hold it with 
 - **react-router** for routing (deep links work on GitHub Pages via a `404.html` fallback)
 - **lucide-react** icons, with Space Grotesk, DM Sans and Space Mono self-hosted via Fontsource
 - Plain CSS with semantic design tokens (`src/styles/tokens.css`) and no UI framework
-- No backend yet. Activity is stored in `localStorage` behind an `ActivityStore` interface, so accounts can replace it later.
+- **Supabase** for accounts: passwordless email sign-in, plus Postgres with Row Level Security. Holds are saved on the device first and synced to the account when signed in. Guest progress merges in on first sign-in.
 
 ## Getting started
 
@@ -75,6 +75,12 @@ The site deploys automatically with [`.github/workflows/deploy.yml`](.github/wor
 3. publishes `dist/` with `actions/deploy-pages`.
 
 To host somewhere else (Vercel, Netlify, any static host), run `npm run build` without `BASE_PATH`. `vercel.json` and `public/_redirects` already handle SPA routing.
+
+## Accounts (Supabase)
+
+1. Create a Supabase project, then run [`supabase/schema.sql`](supabase/schema.sql) once in **SQL Editor**. It creates `profiles` and `holds` with Row Level Security, so each user can only read and write their own rows.
+2. Under **Authentication → URL Configuration**, set the Site URL to your deployed site and add `<site>/me` to the Redirect URLs.
+3. Point the app at your project with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (defaults live in `src/lib/cloud.ts`). The anon key is public by design; never ship the `service_role` key.
 
 ## Stretch data and photos
 
@@ -116,7 +122,7 @@ docs/review-loop.md          employer/crafter review log
 
 - [x] Body-map stretch finder with real-person demos
 - [x] Hold timer, Stretch Score, ranks, diversity heat map (on-device)
-- [ ] Accounts and cloud sync
+- [x] Accounts and cloud sync (Supabase, magic-link sign-in)
 - [ ] Custom stretch plans and routines
 - [ ] Friends leaderboard and weekly crown
 - [ ] Profile badges for streaks and full-body coverage

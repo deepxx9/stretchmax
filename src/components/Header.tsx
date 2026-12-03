@@ -2,6 +2,7 @@ import { NavLink, Link } from 'react-router-dom'
 import { BookOpen, Home, Moon, PersonStanding, Sun, UserRound } from 'lucide-react'
 import { Logo } from './Logo'
 import { useTheme } from '../lib/theme'
+import { displayName, useAuth } from '../lib/auth'
 
 export const NAV = [
   { to: '/', label: 'Home', icon: Home, end: true },
@@ -12,6 +13,7 @@ export const NAV = [
 
 export function Header() {
   const { isDark, toggle } = useTheme()
+  const auth = useAuth()
   return (
     <header className="site-header">
       <div className="container header-inner">
@@ -26,6 +28,15 @@ export function Header() {
             </NavLink>
           ))}
         </nav>
+        {auth.status === 'signed-in' ? (
+          <Link to="/me" className="header-avatar" aria-label={`Signed in as ${displayName(auth)}`} title={displayName(auth)}>
+            {displayName(auth)[0].toUpperCase()}
+          </Link>
+        ) : auth.status === 'signed-out' ? (
+          <Link to="/me#account" className="btn btn-primary header-signin">
+            Sign in
+          </Link>
+        ) : null}
         <button
           type="button"
           className="btn btn-icon theme-toggle"

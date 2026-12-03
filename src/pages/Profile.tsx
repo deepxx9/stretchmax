@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Clock, Flame, Layers, Lock, Shapes, Trash2, Zap } from 'lucide-react'
+import { ArrowRight, Clock, Flame, Layers, Shapes, Trash2, Zap } from 'lucide-react'
 import { activityStore, useActivity } from '../lib/activity'
 import { computeStats, RANKS } from '../lib/score'
 import { REGIONS, REGION_BY_ID, type RegionId } from '../data/regions'
 import { STRETCH_BY_ID, stretchesForRegion } from '../data/stretches'
 import { BodyMap } from '../components/BodyMap'
 import { StretchCard } from '../components/StretchCard'
+import { AccountCard } from '../components/AccountCard'
+import { displayName, useAuth } from '../lib/auth'
 
 function timeAgo(iso: string) {
   const diff = (Date.now() - new Date(iso).getTime()) / 1000
@@ -24,6 +26,8 @@ function fmtTime(sec: number) {
 
 export default function Profile() {
   const log = useActivity()
+  const auth = useAuth()
+  const name = displayName(auth)
   const stats = useMemo(() => computeStats(log), [log])
   const [confirming, setConfirming] = useState(false)
 
@@ -52,10 +56,10 @@ export default function Profile() {
       <div className="profile-top">
         <section className="card profile-id" aria-labelledby="rank-h">
           <div className="avatar block-toned tone-orange" aria-hidden="true">
-            G
+            {name[0].toUpperCase()}
           </div>
           <div className="profile-id-text">
-            <p className="profile-name">Guest stretcher</p>
+            <p className="profile-name">{name}</p>
             <h2 id="rank-h" className="rank-name">
               {stats.rank.name}
             </h2>
@@ -80,11 +84,7 @@ export default function Profile() {
           </div>
         </section>
 
-        <section className="card account-cta block-toned tone-lilac" aria-labelledby="acct-h">
-          <Lock size={26} aria-hidden="true" strokeWidth={2.5} />
-          <h2 id="acct-h">Accounts are coming</h2>
-          <p>Your progress is saved on this device for now. Soon: sync, custom plans and a friends leaderboard.</p>
-        </section>
+        <AccountCard />
       </div>
 
       <dl className="stat-grid">

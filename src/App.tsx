@@ -8,6 +8,7 @@ import Library from './pages/Library'
 import StretchDetail from './pages/StretchDetail'
 import Profile from './pages/Profile'
 import NotFound from './pages/NotFound'
+import { cloud } from './lib/auth'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -26,6 +27,9 @@ function TitleReset() {
 }
 
 export default function App() {
+  useEffect(() => {
+    void cloud().then((m) => m.start())
+  }, [])
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <ScrollToTop />

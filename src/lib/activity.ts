@@ -3,9 +3,9 @@ import { useSyncExternalStore } from 'react'
 /**
  * Activity log — every completed stretch hold.
  *
- * Today this lives in localStorage. It's deliberately behind a tiny store
- * interface so that when accounts land, `LocalActivityStore` can be swapped for
- * a remote implementation (same shape) without touching any UI.
+ * localStorage is always the fast local copy. When signed in, `lib/cloud.ts`
+ * merges it with the user's Supabase rows and mirrors new writes via the
+ * onAdd / onClear hooks, so the UI never needs to know about the network.
  */
 export interface ActivityEntry {
   id: string
@@ -20,7 +20,12 @@ export interface ActivityStore {
   all(): ActivityEntry[]
   add(entry: Omit<ActivityEntry, 'id' | 'at'>): ActivityEntry
   clear(): void
+  /** Replace the whole log (used when syncing with the cloud). */
+  replace(entries: ActivityEntry[]): void
   subscribe(cb: () => void): () => void
+  /** Optional hooks so a sync layer can mirror writes. */
+  onAdd?: (entry: ActivityEntry) => void
+  onClear?: () => void
 }
 
 const KEY = 'stretchmax:activity:v1'
@@ -29,6 +34,8 @@ const EMPTY: ActivityEntry[] = []
 class LocalActivityStore implements ActivityStore {
   private cache: ActivityEntry[] | null = null
   private listeners = new Set<() => void>()
+  onAdd?: (entry: ActivityEntry) => void
+  onClear?: () => void
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -56,16 +63,23 @@ class LocalActivityStore implements ActivityStore {
   add(entry: Omit<ActivityEntry, 'id' | 'at'>): ActivityEntry {
     const full: ActivityEntry = {
       ...entry,
-      id: Math.random().toString(36).slice(2, 10),
+      id: typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : Math.random().toString(36).slice(2, 12),
       at: new Date().toISOString(),
     }
     this.cache = [...this.all(), full]
     this.persist()
+    this.onAdd?.(full)
     return full
   }
 
   clear() {
     this.cache = EMPTY
+    this.persist()
+    this.onClear?.()
+  }
+
+  replace(entries: ActivityEntry[]) {
+    this.cache = [...entries].sort((a, b) => a.at.localeCompare(b.at))
     this.persist()
   }
 

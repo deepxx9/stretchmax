@@ -83,12 +83,45 @@
 .theme-toggle {
   margin-left: auto;
 }
+.header-signin,
+.header-avatar {
+  margin-left: auto;
+}
+.header-signin {
+  min-height: 44px;
+  padding: 6px 14px;
+}
+.header-signin + .theme-toggle,
+.header-avatar + .theme-toggle {
+  margin-left: 0;
+}
+.header-avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--mint);
+  color: var(--on-block);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+}
 @media (min-width: 900px) {
   .top-nav {
     display: flex;
   }
-  .theme-toggle {
+  .theme-toggle,
+  .header-signin,
+  .header-avatar {
     margin-left: var(--s2);
+  }
+  .header-signin + .theme-toggle,
+  .header-avatar + .theme-toggle {
+    margin-left: 0;
   }
 }
 
@@ -738,14 +771,73 @@ a.chip {
   font-size: 0.8rem;
   opacity: 0.8;
 }
-.account-cta {
+.account-card {
   padding: var(--s5);
   display: flex;
   flex-direction: column;
   gap: var(--s2);
+  scroll-margin-top: calc(var(--header-h) + 16px);
 }
-.account-cta h2 {
-  font-size: 1.4rem;
+.account-card h2 {
+  font-size: 1.6rem;
+  overflow-wrap: anywhere;
+}
+.account-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.account-email {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.account-form {
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  gap: 6px;
+  margin-top: var(--s2);
+}
+.account-form label {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.account-row {
+  display: flex;
+  gap: var(--s2);
+}
+.account-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+.account-err {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.account-sent {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-weight: 500;
+}
+.account-sent svg {
+  flex: none;
+  margin-top: 3px;
+}
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s2);
 }
 .stat-grid {
   display: grid;
@@ -1638,4 +1730,7 @@ a.chip {
     font-size: 0.62rem;
     padding: 2px 6px;
   }
+}
+.profile-top > * {
+  min-width: 0;
 }
