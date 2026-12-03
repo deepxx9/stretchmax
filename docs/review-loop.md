@@ -15,3 +15,15 @@ The loop stopped after 5 iterations, once the employer pass found no blocking is
 
 Verified each round: no horizontal scroll at 390px, no console errors, timer logs exactly once
 (StrictMode-safe), per-side switch, keyboard Enter on map labels, profile score/diversity update.
+
+## Round 2: user feedback ("structure doesn't look good", "diagrams clunky")
+
+| # | Employer found | Crafter fix |
+|---|---|---|
+| 6 | Stick-figure demos aren't convincing; block body map looks clunky | Replaced with 83 real-person photo demos (free-exercise-db, public domain) and an anatomical muscle map (react-muscle-highlighter paths, MIT) with leader-line labels |
+| 7 | Home page structure loose | New layout: hero + live demo card, a side-by-side finder (map, zone header, top 5, chips), compact quick-fix tiles, photo cards |
+| 8 | Detail: steps/targets stacked full-width; Explore: leftover legend text; duplicate muscle names | Two-column how-to grid, legend removed, muscle names deduped |
+| 9 | Phone lists far too long (one card per screen) | Two-up card grid under 600px |
+| 10 | Ship it | GitHub Pages workflow with sub-path base and 404 fallback, README with screenshots, third-party notices |
+
+Verified: no horizontal scroll at 390px, no console errors, hold timer and per-side flow, keyboard map labels, profile score/diversity, sub-path build with deep links.

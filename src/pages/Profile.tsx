@@ -131,11 +131,11 @@ export default function Profile() {
         <div className="diversity-body">
           <div className="howto-maps">
             <figure>
-              <BodyMap side="front" heat={heat} labels="none" title="Front coverage heat map" />
+              <BodyMap side="front" heat={heat} labels={false} title="Front coverage heat map" />
               <figcaption>Front</figcaption>
             </figure>
             <figure>
-              <BodyMap side="back" heat={heat} labels="none" title="Back coverage heat map" />
+              <BodyMap side="back" heat={heat} labels={false} title="Back coverage heat map" />
               <figcaption>Back</figcaption>
             </figure>
           </div>

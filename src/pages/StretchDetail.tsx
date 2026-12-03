@@ -1,46 +1,29 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { AlertTriangle, ChevronRight, Clock, Eye, EyeOff, Lightbulb, Pause, Play, Repeat, Wrench } from 'lucide-react'
-import { STRETCHES, STRETCH_BY_ID, EQUIPMENT_LABEL, POSITION_LABEL } from '../data/stretches'
+import { AlertTriangle, ChevronRight, Clock, ExternalLink, Repeat, Wrench } from 'lucide-react'
+import { STRETCHES, STRETCH_BY_ID, EQUIPMENT_LABEL, POSITION_LABEL, summary } from '../data/stretches'
 import { REGION_BY_ID } from '../data/regions'
-import { StretchFigure, usePoseLoop, usePrefersReducedMotion, type Phase } from '../figure/StretchFigure'
 import { BodyMap } from '../components/BodyMap'
 import { HoldTimer } from '../components/HoldTimer'
 import { LevelPips } from '../components/LevelPips'
 import { StretchCard } from '../components/StretchCard'
+import { StretchDemo } from '../components/StretchDemo'
 import NotFound from './NotFound'
-
-const PHASES: { id: Phase; label: string }[] = [
-  { id: 'start', label: 'Start' },
-  { id: 'ease', label: 'Ease in' },
-  { id: 'hold', label: 'Hold' },
-  { id: 'release', label: 'Release' },
-]
 
 export default function StretchDetail() {
   const { id } = useParams<{ id: string }>()
   const s = id ? STRETCH_BY_ID[id] : undefined
-  const reduced = usePrefersReducedMotion()
-  const [playing, setPlaying] = useState(!reduced)
-  const [ghost, setGhost] = useState(false)
-  const [staticPose, setStaticPose] = useState<0 | 1>(1)
-  const poses = useMemo(() => s?.poses ?? STRETCHES[0].poses, [s])
-  const { pose, phase } = usePoseLoop(poses, playing && !!s)
 
   useEffect(() => {
     if (s) document.title = `${s.name} · StretchMax`
-    window.scrollTo({ top: 0 })
   }, [s])
-  useEffect(() => setPlaying(!reduced), [reduced])
 
   if (!s) return <NotFound />
 
   const home = REGION_BY_ID[s.regions[0]]
-  const related = STRETCHES.filter(
-    (o) => o.id !== s.id && (o.regions.some((r) => s.regions.includes(r)) || o.secondary.includes(s.regions[0])),
-  ).slice(0, 4)
-  const shownPose = playing ? pose : s.poses[staticPose]
-  const shownPhase: Phase = playing ? phase : staticPose === 0 ? 'start' : 'hold'
+  const related = STRETCHES.filter((o) => o.id !== s.id && o.regions[0] === s.regions[0])
+    .concat(STRETCHES.filter((o) => o.id !== s.id && o.regions[0] !== s.regions[0] && o.regions.some((r) => s.regions.includes(r))))
+    .slice(0, 4)
 
   return (
     <div className="container">
@@ -63,65 +46,18 @@ export default function StretchDetail() {
       </nav>
 
       <div className="detail">
-        {/* ── Demo stage ── */}
-        <section className={`detail-stage card tone-${home.tone}`} aria-label="Animated demonstration">
-          <div className="detail-stage-canvas">
-            <StretchFigure
-              pose={shownPose}
-              view={s.view}
-              highlight={s.highlight}
-              mat={s.mat}
-              ghost={ghost ? s.poses[0] : undefined}
-              fitTo={s.poses}
-              title={`Animated demonstration of ${s.name}. Highlighted blocks show where you should feel the stretch.`}
-            />
-          </div>
-          <div className="phase-row" aria-hidden={playing ? 'true' : undefined}>
-            {PHASES.map((p) => (
-              <span key={p.id} className={`phase ${shownPhase === p.id ? 'is-on' : ''}`}>
-                {p.label}
-              </span>
-            ))}
-          </div>
-          <div className="stage-controls">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setPlaying((v) => !v)}
-              aria-label={playing ? 'Pause animation' : 'Play animation'}
-            >
-              {playing ? <Pause size={18} aria-hidden="true" strokeWidth={2.5} /> : <Play size={18} aria-hidden="true" strokeWidth={2.5} />}
-              {playing ? 'Pause' : 'Play'}
-            </button>
-            {!playing ? (
-              <div className="seg" role="group" aria-label="Show position">
-                <button type="button" aria-pressed={staticPose === 0} onClick={() => setStaticPose(0)}>
-                  Start
-                </button>
-                <button type="button" aria-pressed={staticPose === 1} onClick={() => setStaticPose(1)}>
-                  Stretch
-                </button>
-              </div>
-            ) : null}
-            <button type="button" className="btn" aria-pressed={ghost} onClick={() => setGhost((g) => !g)}>
-              {ghost ? <EyeOff size={18} aria-hidden="true" strokeWidth={2.5} /> : <Eye size={18} aria-hidden="true" strokeWidth={2.5} />}
-              Ghost
-            </button>
-          </div>
-          <p className="stage-key">
-            <i aria-hidden="true" /> Highlighted = where you feel it
-          </p>
+        <section className={`detail-stage card tone-${home.tone}`} aria-label="Demonstration">
+          <StretchDemo s={s} eager />
         </section>
 
-        {/* ── Info ── */}
         <div className="detail-info">
           <p className="eyebrow">{home.name}</p>
           <h1 className="detail-title">{s.name}</h1>
-          <p className="detail-summary">{s.summary}</p>
+          <p className="detail-summary">{summary(s)}</p>
           <div className="tag-row">
             <LevelPips level={s.level} />
             <span className="tag">
-              <Clock size={13} aria-hidden="true" strokeWidth={2.5} /> {s.hold}s hold
+              <Clock size={13} aria-hidden="true" strokeWidth={2.5} /> {s.hold}s {s.dynamic ? 'set' : 'hold'}
             </span>
             {s.perSide ? (
               <span className="tag">
@@ -133,25 +69,10 @@ export default function StretchDetail() {
               <Wrench size={13} aria-hidden="true" strokeWidth={2.5} /> {EQUIPMENT_LABEL[s.equipment]}
             </span>
           </div>
-          <p className="detail-desc">{s.description}</p>
-          <div className="target-chips">
-            <span className="target-label">Targets</span>
-            {s.regions.map((r) => (
-              <Link key={r} to={`/explore/${r}`} className={`tag is-toned tone-${REGION_BY_ID[r].tone}`}>
-                {REGION_BY_ID[r].name}
-              </Link>
-            ))}
-            {s.secondary.map((r) => (
-              <Link key={r} to={`/explore/${r}`} className="tag">
-                + {REGION_BY_ID[r].name}
-              </Link>
-            ))}
-          </div>
           <HoldTimer key={s.id} stretch={s} />
         </div>
       </div>
 
-      {/* ── How-to ── */}
       <div className="howto">
         <section className="card howto-steps" aria-labelledby="steps-h">
           <h2 id="steps-h">How to do it</h2>
@@ -165,48 +86,34 @@ export default function StretchDetail() {
               </li>
             ))}
           </ol>
+          <div className="howto-caution">
+            <AlertTriangle size={20} aria-hidden="true" strokeWidth={2.5} />
+            <p>Ease in to mild tension — never pain — and breathe slowly. Not medical advice; check with a professional if you’re injured.</p>
+          </div>
         </section>
 
-        <div className="howto-side">
-          <section className="card howto-cues block-toned tone-yellow" aria-labelledby="cues-h">
-            <h2 id="cues-h">
-              <Lightbulb size={22} aria-hidden="true" strokeWidth={2.5} /> Form cues
-            </h2>
-            <ul>
-              {s.cues.map((c) => (
-                <li key={c}>{c}</li>
-              ))}
-            </ul>
-          </section>
-          <section className="card howto-caution" aria-labelledby="caution-h">
-            <h2 id="caution-h">
-              <AlertTriangle size={22} aria-hidden="true" strokeWidth={2.5} /> Careful
-            </h2>
-            <p>{s.caution}</p>
-            <p className="fineprint">Stretch to mild tension, never pain. Not medical advice.</p>
-          </section>
-        </div>
-
         <section className="card howto-map" aria-labelledby="map-h">
-          <h2 id="map-h">Muscle map</h2>
+          <h2 id="map-h">What it targets</h2>
           <div className="howto-maps">
-            <figure>
-              <BodyMap side="front" primary={s.regions} secondary={s.secondary} labels="highlighted" title={`Front body map: ${s.name} targets`} />
-              <figcaption>Front</figcaption>
-            </figure>
-            <figure>
-              <BodyMap side="back" primary={s.regions} secondary={s.secondary} labels="highlighted" title={`Back body map: ${s.name} targets`} />
-              <figcaption>Back</figcaption>
-            </figure>
+            <BodyMap side="front" primary={s.regions} secondary={s.secondary} labels={false} title={`Front: ${s.name} targets`} />
+            <BodyMap side="back" primary={s.regions} secondary={s.secondary} labels={false} title={`Back: ${s.name} targets`} />
           </div>
-          <div className="legend">
-            <span>
-              <i className="lg-primary" /> Primary
-            </span>
-            <span>
-              <i className="lg-secondary" /> Secondary
-            </span>
-          </div>
+          <ul className="target-list">
+            {s.regions.map((r) => (
+              <li key={r}>
+                <span className="legend-swatch is-primary" aria-hidden="true" />
+                <Link to={`/explore/${r}`}>{REGION_BY_ID[r].name}</Link>
+                <span className="target-kind">Primary</span>
+              </li>
+            ))}
+            {s.secondary.map((r) => (
+              <li key={r}>
+                <span className="legend-swatch is-secondary" aria-hidden="true" />
+                <Link to={`/explore/${r}`}>{REGION_BY_ID[r].name}</Link>
+                <span className="target-kind">Secondary</span>
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
 
@@ -217,11 +124,19 @@ export default function StretchDetail() {
           </div>
           <div className="card-grid">
             {related.map((r) => (
-              <StretchCard key={r.id} s={r} compact />
+              <StretchCard key={r.id} s={r} />
             ))}
           </div>
         </section>
       ) : null}
+
+      <p className="credit">
+        Photos &amp; instructions:{' '}
+        <a href={`https://github.com/yuhonas/free-exercise-db/tree/main/exercises/${s.source}`} target="_blank" rel="noreferrer">
+          free-exercise-db <ExternalLink size={12} aria-hidden="true" />
+        </a>{' '}
+        (public domain).
+      </p>
     </div>
   )
 }

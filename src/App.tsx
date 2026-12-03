@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { Header, TabBar } from './components/Header'
 import { Footer } from './components/Footer'
@@ -8,8 +8,6 @@ import Library from './pages/Library'
 import StretchDetail from './pages/StretchDetail'
 import Profile from './pages/Profile'
 import NotFound from './pages/NotFound'
-
-const Lab = lazy(() => import('./pages/Lab'))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -29,7 +27,7 @@ function TitleReset() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <ScrollToTop />
       <TitleReset />
       <a href="#main" className="skip-link">
@@ -44,16 +42,6 @@ export default function App() {
           <Route path="/library" element={<Library />} />
           <Route path="/stretch/:id" element={<StretchDetail />} />
           <Route path="/me" element={<Profile />} />
-          {import.meta.env.DEV ? (
-            <Route
-              path="/lab"
-              element={
-                <Suspense fallback={null}>
-                  <Lab />
-                </Suspense>
-              }
-            />
-          ) : null}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

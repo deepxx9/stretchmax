@@ -48,7 +48,7 @@ export default function Explore() {
       <header className="page-head">
         <p className="eyebrow">Body map</p>
         <h1>Find stretches by body part</h1>
-        <p className="lede">Tap a block on the body or a label. Flip to the back for glutes, hamstrings, calves and spine.</p>
+        <p className="lede">Tap a muscle or a label. Flip to the back for glutes, hamstrings, calves and spine.</p>
       </header>
 
       <div className="explore">
@@ -62,10 +62,6 @@ export default function Explore() {
             </button>
           </div>
           <BodyMap side={side} selected={selected} onSelect={select} counts={counts} />
-          <div className="legend" aria-hidden="true">
-            <span><i className="lg-idle" /> Tap to select</span>
-            <span><i className="lg-sel" /> Selected</span>
-          </div>
         </div>
 
         <div className="explore-panel" ref={panelRef}>
@@ -98,7 +94,7 @@ export default function Explore() {
                   </h3>
                   <div className="card-grid">
                     {list.secondary.map((s) => (
-                      <StretchCard key={s.id} s={s} compact />
+                      <StretchCard key={s.id} s={s} />
                     ))}
                   </div>
                 </>

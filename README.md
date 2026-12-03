@@ -1,39 +1,132 @@
-# StretchMax
+<div align="center">
 
-Find the right stretch for every body part. A blocky, neubrutalist web app with:
+# STRETCH<code>MAX</code>
 
-- **Interactive body map**: front/back, 15 labelled regions, tap or keyboard to select.
-- **31 stretches**, each with a name, description, steps, form cues and cautions, plus an **animated demo figure**
-  (a custom 2D pose engine) with the target muscles highlighted and a muscle map.
-- **Library** with search and filters for body part, difficulty, position and gear. Filters live in the URL, so links can be shared.
-- **Hold timer** with per-side switching. Finished holds go to your **profile**: Stretch Score, rank,
-  streak and **Stretch Diversity** (coverage × evenness across all regions), with a heat map.
-- Light/dark themes, reduced-motion support, mobile tab bar.
+**Stretch more. Move better.**
+Tap the muscle that's tight, watch a real person demo the stretch, hold it with the timer, and watch your Stretch Score climb.
 
-## Run
+[**▶ Open the live site**](https://deepxx9.github.io/stretchmax/) · [Report a bug](https://github.com/deepxx9/stretchmax/issues)
+
+![Home page](docs/screenshots/home.webp)
+
+</div>
+
+---
+
+## Features
+
+| | |
+|---|---|
+| **Anatomical body map** | Tap a real muscle (front or back) or its label. Every zone shows how many stretches target it. |
+| **83 real-person demos** | Every stretch has start and end photos of a real person, crossfaded as a looping demo you can pause or step through. |
+| **Stretch finder** | 14 body zones, plus quick fixes like *Desk Neck*, *Runner's Legs* and *Squat Deeper*. |
+| **Searchable library** | Filter by zone, level, position (standing, seated, floor, kneeling) and equipment. |
+| **Hold timer** | Counts each side for one-sided stretches, then logs the hold to your profile. |
+| **Profile and scoring** | Stretch Score out of 1000, ranks, streaks, and a **Diversity** score (zone coverage × evenness) with a body heat map. |
+| **Blocky by design** | A neubrutalist system with hard borders, offset shadows and flat colour blocks, in both light and dark mode. |
+| **Accessible** | Keyboard-operable map, visible focus, reduced-motion support, and 44px touch targets on mobile. |
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/finder.webp" alt="Body-map stretch finder"></td>
+<td width="50%"><img src="docs/screenshots/detail.webp" alt="Stretch detail with photo demo and hold timer (dark mode)"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/explore.webp" alt="Explore by body part (dark mode)"></td>
+<td align="center"><img src="docs/screenshots/mobile.webp" alt="Mobile library" width="260"></td>
+</tr>
+</table>
+
+## Tech stack
+
+- **React 19** + **TypeScript** + **Vite**
+- **react-router** for routing (deep links work on GitHub Pages via a `404.html` fallback)
+- **lucide-react** icons, with Space Grotesk, DM Sans and Space Mono self-hosted via Fontsource
+- Plain CSS with semantic design tokens (`src/styles/tokens.css`) and no UI framework
+- No backend yet. Activity is stored in `localStorage` behind an `ActivityStore` interface, so accounts can replace it later.
+
+## Getting started
+
+Requires Node 20 or newer.
+
 ```bash
 npm install
-npm run dev      # http://localhost:5173  (dev-only pose contact sheet at /lab)
-npm run build
 ```
 
-## Structure
+```bash
+npm run dev
+```
+
+Then open http://localhost:5173.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server with hot reload |
+| `npm run build` | Type-check and build to `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | Lint with oxlint |
+
+## Deployment (GitHub Pages)
+
+The site deploys automatically with [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) on every push to the default branch, or manually from the **Actions** tab (*Run workflow*). The workflow:
+
+1. builds with `BASE_PATH=/stretchmax/` so every asset URL is prefixed correctly,
+2. copies `index.html` to `404.html` so routes like `/stretch/childs-pose` work on refresh,
+3. publishes `dist/` with `actions/deploy-pages`.
+
+To host somewhere else (Vercel, Netlify, any static host), run `npm run build` without `BASE_PATH`. `vercel.json` and `public/_redirects` already handle SPA routing.
+
+## Stretch data and photos
+
+The library is generated from **[free-exercise-db](https://github.com/yuhonas/free-exercise-db)** (public domain). The script keeps only real stretches, maps muscles to StretchMax zones, works out position, equipment, per-side and hold time, and converts the photos to small WebP files.
+
+```bash
+git clone --depth 1 https://github.com/yuhonas/free-exercise-db /tmp/fedb
+```
+
+```bash
+pip install pillow
+```
+
+```bash
+python3 scripts/build_stretches.py /tmp/fedb
+```
+
+This writes `src/data/stretches.json` and `public/stretches/<id>/{0,1}.webp`. To add or drop stretches, edit `EXCLUDE` or `MUSCLE_TO_REGION` in the script and run it again.
+
+## Project structure
+
 ```
 src/
-  data/regions.ts      body regions (tone, muscles)
-  data/stretches.ts    stretch library + keyframe poses
-  figure/skeleton.ts   2D forward-kinematics rig (angle convention documented inline)
-  figure/StretchFigure.tsx  SVG renderer + animation loop
-  components/BodyMap.tsx    labelled front/back map
-  lib/activity.ts      activity store (localStorage today; swap for an API when accounts land)
-  lib/score.ts         Stretch Score, ranks, diversity
-  pages/               Home, Explore, Library, StretchDetail, Profile
+├── components/     BodyMap (anatomy SVG + labels), StretchDemo, StretchCard, HoldTimer, …
+├── data/
+│   ├── anatomy/    vendored muscle path data (MIT)
+│   ├── regions.ts  14 body zones → muscles, colours, copy
+│   ├── stretches.json  generated library
+│   └── stretches.ts    types + helpers
+├── lib/            activity store, scoring/diversity, theme
+├── pages/          Home, Explore, Library, StretchDetail, Profile, NotFound
+└── styles/         tokens.css → global.css → components.css
+scripts/build_stretches.py   data + photo pipeline
 design-system/stretchmax/MASTER.md   design rules (from UI UX Pro Max)
-docs/review-loop.md                  how the first build was iterated
+docs/review-loop.md          employer/crafter review log
 ```
 
 ## Roadmap
-Accounts → custom plans → friends leaderboard → synced profiles. `ActivityStore` in
-`src/lib/activity.ts` is the seam for the backend.
 
-> Stretch to mild tension, never pain. Not medical advice.
+- [x] Body-map stretch finder with real-person demos
+- [x] Hold timer, Stretch Score, ranks, diversity heat map (on-device)
+- [ ] Accounts and cloud sync
+- [ ] Custom stretch plans and routines
+- [ ] Friends leaderboard and weekly crown
+- [ ] Profile badges for streaks and full-body coverage
+
+## Credits
+
+- Photos and instructions: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) by yuhonas, public domain ([Unlicense](https://unlicense.org)).
+- Muscle-map artwork: adapted from [react-muscle-highlighter](https://github.com/soroojshehryar/react-muscle-highlighter) (MIT).
+- Design system guidance: the UI UX Pro Max skill (MIT).
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full notices.
+
+> StretchMax is not medical advice. Stretch to mild tension, never pain, and check with a professional if you're injured.

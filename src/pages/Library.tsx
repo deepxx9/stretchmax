@@ -43,7 +43,7 @@ export default function Library() {
     const needle = q.trim().toLowerCase()
     return STRETCHES.filter((s) => {
       if (needle) {
-        const hay = [s.name, s.summary, s.description, ...s.regions.map((r) => REGION_BY_ID[r].name), ...s.regions.map((r) => REGION_BY_ID[r].muscles)]
+        const hay = [s.name, ...s.muscles, ...s.secondaryMuscles, ...s.steps, ...s.regions.map((r) => REGION_BY_ID[r].name), ...s.regions.map((r) => REGION_BY_ID[r].muscles)]
           .join(' ')
           .toLowerCase()
         if (!hay.includes(needle)) return false
@@ -80,7 +80,7 @@ export default function Library() {
           <input
             id="lib-search"
             type="search"
-            placeholder="Try “hamstring”, “desk” or “pigeon”"
+            placeholder="Try “hamstring”, “wall” or “lunge”"
             value={q}
             onChange={(e) => update('q', e.target.value)}
             autoComplete="off"

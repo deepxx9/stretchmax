@@ -1,79 +1,133 @@
-import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, CalendarCheck, Crown, Lock, Sparkles, Trophy, Users } from 'lucide-react'
-import { STRETCHES, STRETCH_BY_ID } from '../data/stretches'
-import { REGIONS, type RegionId } from '../data/regions'
-import { BodyMap, type MapSide } from '../components/BodyMap'
-import { StretchCard } from '../components/StretchCard'
-import { StretchFigure, usePoseLoop, usePrefersReducedMotion } from '../figure/StretchFigure'
+import { useCallback, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, CalendarCheck, Crown, Lock, Sparkles, Trophy, UserRound } from 'lucide-react'
+import { STRETCHES, STRETCH_BY_ID, stretchesForRegion } from '../data/stretches'
+import { REGIONS, REGION_BY_ID, type RegionId } from '../data/regions'
+import { BodyMap, REGIONS_ON_SIDE, type MapSide } from '../components/BodyMap'
+import { StretchCard, StretchRow } from '../components/StretchCard'
+import { StretchDemo } from '../components/StretchDemo'
 import { useActivity } from '../lib/activity'
 import { computeStats } from '../lib/score'
 import { regionCounts } from '../lib/counts'
 
-const HERO_ROTATION = ['worlds-greatest', 'side-bend', 'downward-dog', 'kneeling-hip-flexor', 'deep-squat']
+const FEATURED = ['worlds-greatest-stretch', 'kneeling-hip-flexor', 'standing-lateral-stretch', 'calf-stretch-hands-against-wall', 'childs-pose']
   .map((id) => STRETCH_BY_ID[id])
   .filter(Boolean)
 
 const QUICK_FIXES: { title: string; blurb: string; regions: RegionId[]; tone: string }[] = [
-  { title: 'Desk Neck', blurb: 'For screen-hunched shoulders and a stiff neck.', regions: ['neck', 'upper-back', 'chest'], tone: 'lilac' },
-  { title: 'Runner’s Legs', blurb: 'Calves, hamstrings and quads after miles.', regions: ['calves', 'hamstrings', 'quads'], tone: 'mint' },
+  { title: 'Desk Neck', blurb: 'Hunched shoulders, stiff neck.', regions: ['neck', 'chest', 'upper-back'], tone: 'lilac' },
+  { title: 'Runner’s Legs', blurb: 'Calves, hamstrings, quads.', regions: ['calves', 'hamstrings', 'quads'], tone: 'mint' },
   { title: 'Tight Hips', blurb: 'Undo eight hours of sitting.', regions: ['hips', 'glutes'], tone: 'orange' },
-  { title: 'Lower Back SOS', blurb: 'Gentle decompression and release.', regions: ['lower-back'], tone: 'blue' },
-  { title: 'Gamer Wrists', blurb: 'Forearms and wrists that click all day.', regions: ['wrists', 'arms'], tone: 'pink' },
-  { title: 'Squat Deeper', blurb: 'Ankles, hips and knees for full depth.', regions: ['ankles', 'hips', 'knees'], tone: 'yellow' },
+  { title: 'Lower Back SOS', blurb: 'Gentle decompression.', regions: ['lower-back', 'core'], tone: 'blue' },
+  { title: 'Lifter’s Upper Body', blurb: 'Shoulders, lats, arms.', regions: ['shoulders', 'upper-back', 'arms'], tone: 'pink' },
+  { title: 'Squat Deeper', blurb: 'Ankles, hips and glutes.', regions: ['ankles', 'hips', 'glutes'], tone: 'yellow' },
 ]
 
-function HeroStage() {
-  const reduced = usePrefersReducedMotion()
+function HeroDemo() {
   const [i, setI] = useState(0)
-  const s = HERO_ROTATION[i % HERO_ROTATION.length]
-  const { pose } = usePoseLoop(s.poses, !reduced, (phase) => {
-    // advance to the next stretch at the end of each loop
-    if (phase === 'start') setI((n) => n + 1)
-  })
+  const s = FEATURED[i % FEATURED.length]
+  const next = useCallback(() => setI((n) => n + 1), [])
   return (
-    <figure className="hero-stage card">
-      <div className="hero-stage-top">
+    <div className="hero-demo card">
+      <div className="hero-demo-top">
         <span className="tag is-toned tone-yellow">
-          <Sparkles size={13} aria-hidden="true" strokeWidth={2.5} /> Live demo
+          <Sparkles size={13} aria-hidden="true" strokeWidth={2.5} /> Real demos
         </span>
-        <span className="hero-stage-dots" aria-hidden="true">
-          {HERO_ROTATION.map((_, k) => (
-            <i key={k} className={k === i % HERO_ROTATION.length ? 'on' : ''} />
+        <span className="hero-demo-dots" aria-hidden="true">
+          {FEATURED.map((_, k) => (
+            <i key={k} className={k === i % FEATURED.length ? 'on' : ''} />
           ))}
         </span>
       </div>
-      <StretchFigure pose={reduced ? s.poses[1] : pose} fitTo={s.poses} view={s.view} highlight={s.highlight} mat={s.mat} title={`${s.name} demonstration`} />
-      <figcaption>
-        <Link to={`/stretch/${s.id}`} className="hero-stage-link">
-          <span>
-            <small>Now demoing</small>
-            {s.name}
-          </span>
-          <ArrowRight size={20} aria-hidden="true" strokeWidth={2.5} />
+      <StretchDemo s={s} controls={false} eager onLoop={next} />
+      <Link to={`/stretch/${s.id}`} className="hero-demo-link">
+        <span>
+          <small>Now showing</small>
+          {s.name}
+        </span>
+        <ArrowRight size={20} aria-hidden="true" strokeWidth={2.5} />
+      </Link>
+    </div>
+  )
+}
+
+function Finder() {
+  const [side, setSide] = useState<MapSide>('back')
+  const [region, setRegion] = useState<RegionId>('hamstrings')
+  const counts = useMemo(() => regionCounts(), [])
+  const info = REGION_BY_ID[region]
+  const { primary, secondary } = stretchesForRegion(region)
+  const list = [...primary, ...secondary]
+
+  const pick = (r: RegionId) => {
+    setRegion(r)
+    if (!REGIONS_ON_SIDE[side].includes(r)) setSide(side === 'front' ? 'back' : 'front')
+  }
+
+  return (
+    <div className="finder card">
+      <div className="finder-map">
+        <div className="seg" role="group" aria-label="Body side">
+          <button type="button" aria-pressed={side === 'front'} onClick={() => setSide('front')}>
+            Front
+          </button>
+          <button type="button" aria-pressed={side === 'back'} onClick={() => setSide('back')}>
+            Back
+          </button>
+        </div>
+        <BodyMap side={side} selected={region} onSelect={pick} counts={counts} />
+      </div>
+
+      <div className="finder-results" aria-live="polite">
+        <div className={`finder-head block-toned tone-${info.tone}`}>
+          <p className="finder-muscles">{info.muscles}</p>
+          <h3>{info.name}</h3>
+          <p>{info.blurb}</p>
+        </div>
+        <ul className="finder-list">
+          {list.slice(0, 5).map((s) => (
+            <li key={s.id}>
+              <StretchRow s={s} />
+            </li>
+          ))}
+        </ul>
+        <Link to={`/explore/${region}`} className="btn btn-primary finder-all">
+          All {list.length} {info.name.toLowerCase()} stretches <ArrowRight size={18} aria-hidden="true" strokeWidth={2.5} />
         </Link>
-      </figcaption>
-    </figure>
+        <div className="finder-chips" role="group" aria-label="Or pick a body part">
+          {REGIONS.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              className={`chip chip-sm tone-${r.tone}`}
+              aria-pressed={r.id === region}
+              style={{ '--chip-on': `var(--${r.tone})` } as React.CSSProperties}
+              onClick={() => pick(r.id)}
+            >
+              {r.name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
   )
 }
 
 export default function Home() {
-  const navigate = useNavigate()
-  const [side, setSide] = useState<MapSide>('front')
   const log = useActivity()
   const stats = useMemo(() => computeStats(log), [log])
-  const counts = useMemo(() => regionCounts(), [])
-  const noGear = STRETCHES.filter((s) => s.equipment === 'none').length
 
-  const today = useMemo(() => {
+  const picks = useMemo(() => {
     const d = new Date()
-    const n = d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate()
-    return STRETCHES[n % STRETCHES.length]
+    const seed = d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate()
+    const pool = STRETCHES.filter((s) => s.equipment !== 'partner')
+    const out = new Set<number>()
+    for (let k = 0; out.size < 4; k++) out.add((seed * 7 + k * 17) % pool.length)
+    return [...out].map((i) => pool[i])
   }, [])
 
   return (
     <>
-      {/* ── Hero ── */}
       <section className="hero container">
         <div className="hero-copy">
           <p className="eyebrow">Mobility, gamified</p>
@@ -82,76 +136,44 @@ export default function Home() {
             <span className="hero-hl">Move better.</span>
           </h1>
           <p className="lede">
-            Tap where it’s tight, learn the stretch from a moving demo, hold it with the timer and watch your Stretch Score climb.
+            Tap the muscle that’s tight, watch a real person demo the stretch, hold it with the timer — and watch your Stretch Score climb.
           </p>
           <div className="hero-ctas">
-            <Link to="/explore" className="btn btn-primary btn-lg">
-              Open the body map <ArrowRight size={20} aria-hidden="true" strokeWidth={2.5} />
-            </Link>
+            <a href="#finder" className="btn btn-primary btn-lg">
+              Find my stretch <ArrowRight size={20} aria-hidden="true" strokeWidth={2.5} />
+            </a>
             <Link to="/library" className="btn btn-lg">
-              Browse {STRETCHES.length} stretches
+              Browse all {STRETCHES.length}
             </Link>
           </div>
-          <dl className="hero-stats">
-            <div className="block-toned tone-mint">
-              <dt>Stretches</dt>
-              <dd>{STRETCHES.length}</dd>
-            </div>
-            <div className="block-toned tone-blue">
-              <dt>Body zones</dt>
-              <dd>{REGIONS.length}</dd>
-            </div>
-            <div className="block-toned tone-pink">
-              <dt>Need no gear</dt>
-              <dd>{noGear}</dd>
-            </div>
-          </dl>
+          <ul className="hero-facts" aria-label="At a glance">
+            <li>
+              <strong>{STRETCHES.length}</strong> stretches
+            </li>
+            <li>
+              <strong>{REGIONS.length}</strong> body zones
+            </li>
+            <li>
+              <strong>{STRETCHES.filter((s) => s.equipment === 'none').length}</strong> need zero gear
+            </li>
+          </ul>
         </div>
-        <HeroStage />
+        <HeroDemo />
       </section>
 
-      {/* ── Body map ── */}
-      <section className="section container" aria-labelledby="map-h">
+      <section id="finder" className="section container" aria-labelledby="finder-h">
         <div className="section-head">
           <div>
             <p className="eyebrow">Body map</p>
-            <h2 id="map-h">Where’s it tight?</h2>
+            <h2 id="finder-h">Where’s it tight?</h2>
           </div>
           <Link to="/explore" className="btn">
-            Full explorer <ArrowRight size={18} aria-hidden="true" strokeWidth={2.5} />
+            Open full map <ArrowRight size={18} aria-hidden="true" strokeWidth={2.5} />
           </Link>
         </div>
-        <div className="home-map card">
-          <div className="home-map-figure">
-            <div className="seg" role="group" aria-label="Body side">
-              <button type="button" aria-pressed={side === 'front'} onClick={() => setSide('front')}>
-                Front
-              </button>
-              <button type="button" aria-pressed={side === 'back'} onClick={() => setSide('back')}>
-                Back
-              </button>
-            </div>
-            <BodyMap side={side} onSelect={(r) => navigate(`/explore/${r}`)} counts={counts} />
-          </div>
-          <div className="home-map-side">
-            <h3>Tap a zone. Get the fix.</h3>
-            <p className="lede">Every block on the body is a region. Pick one to see the stretches that target it — with the muscles labelled.</p>
-            <ul className="region-grid" aria-label="All body regions">
-              {REGIONS.map((r) => (
-                <li key={r.id}>
-                  <Link to={`/explore/${r.id}`} className={`region-tile tone-${r.tone}`}>
-                    <span className="region-swatch" aria-hidden="true" />
-                    <span className="region-tile-name">{r.name}</span>
-                    <span className="region-tile-count">{counts[r.id]}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        <Finder />
       </section>
 
-      {/* ── Quick fixes ── */}
       <section className="section container" aria-labelledby="fix-h">
         <div className="section-head">
           <div>
@@ -162,98 +184,72 @@ export default function Home() {
         <ul className="fix-grid">
           {QUICK_FIXES.map((f) => (
             <li key={f.title}>
-              <Link to={`/library?regions=${f.regions.join(',')}`} className={`fix-tile card block-toned tone-${f.tone}`}>
-                <h3>{f.title}</h3>
-                <p>{f.blurb}</p>
-                <span className="fix-go">
-                  See stretches <ArrowRight size={18} aria-hidden="true" strokeWidth={2.5} />
+              <Link to={`/library?regions=${f.regions.join(',')}`} className={`fix-tile block-toned tone-${f.tone}`}>
+                <span>
+                  <strong>{f.title}</strong>
+                  <small>{f.blurb}</small>
                 </span>
+                <ArrowRight size={22} aria-hidden="true" strokeWidth={2.5} />
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      {/* ── Stretch of the day + featured ── */}
       <section className="section container" aria-labelledby="today-h">
         <div className="section-head">
           <div>
             <p className="eyebrow">
-              <CalendarCheck size={14} aria-hidden="true" /> Daily pick
+              <CalendarCheck size={14} aria-hidden="true" /> Today’s picks
             </p>
-            <h2 id="today-h">Stretch of the day</h2>
+            <h2 id="today-h">Fresh stretches, every day</h2>
           </div>
           <Link to="/library" className="btn">
-            All stretches <ArrowRight size={18} aria-hidden="true" strokeWidth={2.5} />
+            Full library <ArrowRight size={18} aria-hidden="true" strokeWidth={2.5} />
           </Link>
         </div>
-        <div className="today-grid">
-          <StretchCard s={today} />
-          {STRETCHES.filter((s) => s.id !== today.id && s.level === 1)
-            .slice(0, 3)
-            .map((s) => (
-              <StretchCard key={s.id} s={s} compact />
-            ))}
+        <div className="card-grid">
+          {picks.map((s) => (
+            <StretchCard key={s.id} s={s} />
+          ))}
         </div>
       </section>
 
-      {/* ── Roadmap teaser ── */}
       <section className="section container" aria-labelledby="soon-h">
-        <div className="section-head">
-          <div>
+        <div className="soon card">
+          <div className="soon-copy">
             <p className="eyebrow">Coming soon</p>
             <h2 id="soon-h">Stretch with your squad</h2>
-          </div>
-        </div>
-        <div className="soon-grid">
-          <article className="soon-card card">
-            <div className="soon-icon block-toned tone-yellow" aria-hidden="true">
-              <Trophy size={26} strokeWidth={2.5} />
-            </div>
-            <h3>Friends leaderboard</h3>
-            <p>Weekly rankings by minutes stretched and diversity. Bragging rights included.</p>
-            <ol className="mini-board" aria-label="Leaderboard preview">
-              <li>
-                <span className="mini-rank">1</span>
-                <span className="mini-name">
-                  <Crown size={14} aria-hidden="true" /> You
-                </span>
-                <span className="mini-score">{stats.score}</span>
-              </li>
-              <li className="is-locked">
-                <span className="mini-rank">2</span>
-                <span className="mini-name">Your friend</span>
-                <span className="mini-score">???</span>
-              </li>
-              <li className="is-locked">
-                <span className="mini-rank">3</span>
-                <span className="mini-name">Another friend</span>
-                <span className="mini-score">???</span>
-              </li>
-            </ol>
-          </article>
-          <article className="soon-card card">
-            <div className="soon-icon block-toned tone-mint" aria-hidden="true">
-              <CalendarCheck size={26} strokeWidth={2.5} />
-            </div>
-            <h3>Custom plans</h3>
-            <p>Build your own routines from the library — morning wake-ups, post-run cool-downs, desk breaks.</p>
-            <span className="tag">
-              <Lock size={13} aria-hidden="true" /> Needs an account
-            </span>
-          </article>
-          <article className="soon-card card">
-            <div className="soon-icon block-toned tone-pink" aria-hidden="true">
-              <Users size={26} strokeWidth={2.5} />
-            </div>
-            <h3>Your stretch profile</h3>
-            <p>
-              Your Stretch Score and Diversity rating are already tracking on this device — accounts will sync them everywhere.
+            <p className="lede">
+              Accounts, custom plans and a friends leaderboard are next. Your Stretch Score and Diversity are already tracking on this device.
             </p>
-            <Link to="/me" className="btn">
-              See my profile <ArrowRight size={18} aria-hidden="true" strokeWidth={2.5} />
+            <Link to="/me" className="btn btn-yellow">
+              <UserRound size={18} aria-hidden="true" strokeWidth={2.5} /> See my profile
             </Link>
-          </article>
+          </div>
+          <ol className="mini-board" aria-label="Leaderboard preview">
+            <li>
+              <span className="mini-rank">1</span>
+              <span className="mini-name">
+                <Crown size={16} aria-hidden="true" /> You
+              </span>
+              <span className="mini-score">{stats.score}</span>
+            </li>
+            <li className="is-locked">
+              <span className="mini-rank">2</span>
+              <span className="mini-name">
+                <Lock size={14} aria-hidden="true" /> Invite a friend
+              </span>
+              <span className="mini-score">—</span>
+            </li>
+            <li className="is-locked">
+              <span className="mini-rank">3</span>
+              <span className="mini-name">
+                <Trophy size={14} aria-hidden="true" /> Weekly crown
+              </span>
+              <span className="mini-score">—</span>
+            </li>
+          </ol>
         </div>
       </section>
     </>

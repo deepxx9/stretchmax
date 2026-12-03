@@ -26,4 +26,4 @@ Global source of truth for every page. Derived with the **UI UX Pro Max** skill
 4. Icons: Lucide, stroke 2.5, `aria-hidden` when beside text. No emoji as icons.
 5. Focus: 3px solid `--focus` ring, never removed.
 6. Body map labels are the keyboard/screen-reader controls; blocks are mouse/touch shortcuts. On phones, a region chip list is the primary control.
-7. Figures: highlighted (orange) segments = where you should feel the stretch. Always paired with a text legend.
+7. Demos: real-person start/end photos (free-exercise-db), crossfaded; the body map uses anatomical muscle paths. Orange = primary target, hatched orange = secondary, always paired with a text list.

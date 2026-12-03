@@ -311,48 +311,6 @@ main {
   background: currentColor;
 }
 
-/* ─── Figure ─────────────────────────────────────────────────────────────── */
-.stretch-figure {
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.stretch-figure .fig-outline {
-  fill: var(--fig-outline);
-}
-.stretch-figure .fig-body rect {
-  fill: var(--fig-body);
-}
-.stretch-figure .fig-head rect {
-  fill: var(--fig-head);
-}
-.stretch-figure .fig-far rect {
-  fill: var(--fig-far);
-}
-.stretch-figure .fig-target rect {
-  fill: var(--fig-target);
-}
-.stretch-figure .fig-ghost {
-  fill: var(--fig-ghost);
-}
-.stretch-figure .fig-eye {
-  fill: var(--fig-outline);
-}
-.stretch-figure .fig-ground {
-  stroke: var(--ink);
-  stroke-width: 3;
-}
-.stretch-figure .fig-hatch {
-  stroke: var(--ink);
-  stroke-width: 2;
-  opacity: 0.35;
-}
-.stretch-figure .fig-mat {
-  fill: var(--fig-mat);
-  stroke: var(--ink);
-  stroke-width: 2.5;
-}
-
 /* ─── Motion safety ─────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,
