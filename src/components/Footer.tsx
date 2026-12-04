@@ -7,6 +7,7 @@ export function Footer() {
       <div className="container footer-inner">
         <Logo />
         <nav aria-label="Footer">
+          <Link to="/about">About us</Link>
           <Link to="/explore">Body map</Link>
           <Link to="/library">Library</Link>
           <Link to="/exercises">Exercise library</Link>

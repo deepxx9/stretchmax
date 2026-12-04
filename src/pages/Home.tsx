@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarCheck, Crown, Lock, Sparkles, Trophy, UserRound, Zap } from 'lucide-react'
+import { ArrowRight, CalendarCheck, Crown, Lock, Sparkles, Trophy, UserRound, ShieldCheck, Zap } from 'lucide-react'
 import { LIBRARY, MAIN_KINDS, STRETCHES, STRETCH_BY_ID, stretchesForRegion } from '../data/stretches'
 import { REGIONS, REGION_BY_ID, type RegionId } from '../data/regions'
 import { BodyMap, REGIONS_ON_SIDE, type MapSide } from '../components/BodyMap'
@@ -157,8 +157,11 @@ export default function Home() {
             <li>
               <strong>{REGIONS.length}</strong> body zones
             </li>
-
           </ul>
+          <p className="free-note">
+            <ShieldCheck size={18} aria-hidden="true" strokeWidth={2.5} /> Free forever, no core features behind a paywall.{' '}
+            <Link to="/about">Why we’re free</Link>
+          </p>
         </div>
         <HeroDemo />
       </section>
