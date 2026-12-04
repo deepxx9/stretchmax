@@ -1,9 +1,10 @@
 import raw from './stretches.json'
 import type { RegionId } from './regions'
 import { DRILLS } from './drills'
+import { DEMO_OVERRIDES, type PhotoMode } from './demoOverrides'
 
 export type Position = 'standing' | 'seated' | 'kneeling' | 'floor'
-export type Equipment = 'none' | 'wall' | 'support' | 'band' | 'ball' | 'partner' | 'dumbbell' | 'kettlebell'
+export type Equipment = 'none' | 'wall' | 'support' | 'band' | 'ball' | 'partner' | 'dumbbell' | 'kettlebell' | 'roller' | 'stick'
 /** stretch + isometric = main library; exercise + drill = separate exercise library / courses */
 export type Kind = 'stretch' | 'isometric' | 'exercise' | 'drill'
 export const MAIN_KINDS: Kind[] = ['stretch', 'isometric']
@@ -43,7 +44,25 @@ export interface Stretch {
   media?: 'photo' | 'none'
 }
 
-export const STRETCHES: Stretch[] = [...(raw as Stretch[]), ...DRILLS].sort((a, b) => a.name.localeCompare(b.name))
+/** Apply the curated corrections in demoOverrides.ts (steps, perSide, metadata, hidden photos). */
+function corrected(s: Stretch): Stretch {
+  const o = DEMO_OVERRIDES[s.id]
+  if (!o) return s
+  return {
+    ...s,
+    steps: o.steps ?? s.steps,
+    perSide: o.perSide ?? s.perSide,
+    regions: o.regions ?? s.regions,
+    secondary: o.secondary ? o.secondary.filter((r) => !(o.regions ?? s.regions).includes(r)) : s.secondary,
+    equipment: o.equipment ?? s.equipment,
+    level: o.level ?? s.level,
+    dose: o.dose !== undefined ? o.dose : s.dose,
+    tips: o.tips ? [...(s.tips ?? []), ...o.tips] : s.tips,
+    media: o.photos === 'none' ? 'none' : s.media,
+  }
+}
+
+export const STRETCHES: Stretch[] = [...(raw as Stretch[]), ...DRILLS].map(corrected).sort((a, b) => a.name.localeCompare(b.name))
 export const KIND_LABEL: Record<Kind, string> = { stretch: 'Stretch', isometric: 'Isometric', exercise: 'Exercise', drill: 'Drill' }
 /** Everything in the main library (stretches + isometrics). */
 export const LIBRARY = STRETCHES.filter(isMain)
@@ -68,18 +87,48 @@ export const EQUIPMENT_LABEL: Record<Equipment, string> = {
   partner: 'Partner',
   dumbbell: 'Dumbbell',
   kettlebell: 'Kettlebell',
+  roller: 'Foam roller',
+  stick: 'Stick / broom',
 }
 
-/** Photo URLs (start + end position), respecting the deploy base path. */
-export function photos(s: Stretch): [string, string] {
+/** How the move's two photos may be used (see demoOverrides.ts). */
+export function photoMode(s: Pick<Stretch, 'id'>): Exclude<PhotoMode, 'ok'> | 'pair' {
+  const m = DEMO_OVERRIDES[s.id]?.photos
+  return !m || m === 'ok' ? 'pair' : m
+}
+/** True when start and end show the same picture (single-photo demos). */
+export const isSinglePhoto = (s: Pick<Stretch, 'id'>) => {
+  const m = photoMode(s)
+  return m === 'single-end' || m === 'single-start'
+}
+
+/** Photo URLs (start + end position), respecting the deploy base path and the override table. */
+export function photos(s: Pick<Stretch, 'id'>): [string, string] {
   const base = `${import.meta.env.BASE_URL}stretches/${s.id}/`
-  return [`${base}0.webp`, `${base}1.webp`]
+  const a = `${base}0.webp`
+  const b = `${base}1.webp`
+  switch (photoMode(s)) {
+    case 'swap':
+      return [b, a]
+    case 'single-end':
+      return [b, b]
+    case 'single-start':
+      return [a, a]
+    default:
+      return [a, b]
+  }
+}
+
+/** Region lists: solo moves before partner ones, then easiest first (name order otherwise). */
+export function soloEasyFirst(a: Stretch, b: Stretch) {
+  const p = Number(a.equipment === 'partner') - Number(b.equipment === 'partner')
+  return p || a.level - b.level || a.name.localeCompare(b.name)
 }
 
 export function stretchesForRegion(region: RegionId, kinds: Kind[] | 'all' = ['stretch']) {
   const pool = kinds === 'all' ? STRETCHES : STRETCHES.filter((s) => kinds.includes(s.kind))
-  const primary = pool.filter((s) => s.regions.includes(region))
-  const secondary = pool.filter((s) => !s.regions.includes(region) && s.secondary.includes(region))
+  const primary = pool.filter((s) => s.regions.includes(region)).sort(soloEasyFirst)
+  const secondary = pool.filter((s) => !s.regions.includes(region) && s.secondary.includes(region)).sort(soloEasyFirst)
   return { primary, secondary }
 }
 

@@ -11,7 +11,7 @@ import { computeStats } from '../lib/score'
 import { regionCounts } from '../lib/counts'
 import { COURSES, totalDays } from '../data/courses'
 
-const FEATURED = ['worlds-greatest-stretch', 'kneeling-hip-flexor', 'standing-lateral-stretch', 'calf-stretch-hands-against-wall', 'childs-pose']
+const FEATURED = ['worlds-greatest-stretch', 'cat-stretch', 'standing-lateral-stretch', 'hamstring-stretch', 'spinal-stretch']
   .map((id) => STRETCH_BY_ID[id])
   .filter(Boolean)
 
@@ -257,9 +257,9 @@ export default function Home() {
         <div className="soon card">
           <div className="soon-copy">
             <p className="eyebrow">Coming soon</p>
-            <h2 id="soon-h">Stretch with your squad</h2>
+            <h2 id="soon-h">Friends leaderboard: coming soon</h2>
             <p className="lede">
-              Accounts, custom plans and a friends leaderboard are next. Your Stretch Score and Diversity are already tracking on this device.
+              Soon you’ll be able to compare Stretch Scores with friends. Your score and diversity are already tracking, and they sync when you sign in.
             </p>
             <Link to="/me" className="btn btn-yellow">
               <UserRound size={18} aria-hidden="true" strokeWidth={2.5} /> See my profile

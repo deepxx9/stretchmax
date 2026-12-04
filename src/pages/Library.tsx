@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Info, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowRight, Info, Search, SlidersHorizontal, X, Zap } from 'lucide-react'
+import { queryTokens, searchScore } from '../lib/search'
 import { StretchCard } from '../components/StretchCard'
 import { REGIONS, REGION_BY_ID, type RegionId } from '../data/regions'
 import {
@@ -65,14 +66,14 @@ export default function Library({ mode = 'main' }: { mode?: keyof typeof MODES }
     update(key, (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]).map(String))
 
   const results = useMemo(() => {
-    const needle = q.trim().toLowerCase()
+    const tokens = queryTokens(q)
+    const scores = new Map<string, number>()
     return M.pool.filter((s) => {
       if (kind !== 'all' && s.kind !== kind) return false
-      if (needle) {
-        const hay = [s.name, ...s.muscles, ...s.secondaryMuscles, ...s.steps, ...s.regions.map((r) => REGION_BY_ID[r].name), ...s.regions.map((r) => REGION_BY_ID[r].muscles)]
-          .join(' ')
-          .toLowerCase()
-        if (!hay.includes(needle)) return false
+      if (tokens.length) {
+        const sc = searchScore(s, tokens)
+        if (!sc) return false
+        scores.set(s.id, sc)
       }
       if (regions.length && !regions.some((r) => s.regions.includes(r) || s.secondary.includes(r))) return false
       if (levels.length && !levels.includes(s.level)) return false
@@ -80,7 +81,9 @@ export default function Library({ mode = 'main' }: { mode?: keyof typeof MODES }
       if (equipment.length && !equipment.includes(s.equipment)) return false
       return true
     }).sort((a, b) => {
-      // primary-region matches first when filtering by region
+      // best text match first, then primary-region matches when filtering by region
+      const byScore = (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0)
+      if (byScore) return byScore
       if (!regions.length) return 0
       const pa = regions.some((r) => a.regions.includes(r)) ? 0 : 1
       const pb = regions.some((r) => b.regions.includes(r)) ? 0 : 1
@@ -111,6 +114,9 @@ export default function Library({ mode = 'main' }: { mode?: keyof typeof MODES }
         <p className="eyebrow">{mode === 'main' ? 'Library' : 'Strength'}</p>
         <h1>{M.title}</h1>
         <p className="lede">{M.lede}</p>
+        <Link to="/massage-gun" className="btn page-head-link">
+          <Zap size={18} aria-hidden="true" strokeWidth={2.5} /> Massage gun guide
+        </Link>
       </header>
 
       {mode === 'main' ? (

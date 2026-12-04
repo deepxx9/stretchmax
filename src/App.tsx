@@ -49,27 +49,34 @@ export default function App() {
         Skip to content
       </a>
       <Header />
-      <main id="main">
-        <Suspense fallback={<div className="container route-loading" aria-busy="true" />}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/explore" element={<Explore />} />
-          <Route path="/explore/:region" element={<Explore />} />
-          <Route path="/library" element={<Library />} />
-          <Route path="/exercises" element={<Library key="exercises" mode="exercises" />} />
-          <Route path="/stretch/:id" element={<StretchDetail />} />
-          <Route path="/courses" element={<Courses />} />
-          <Route path="/courses/:id" element={<CourseDetail />} />
-          <Route path="/courses/:id/day/:day" element={<CourseSession />} />
-          <Route path="/custom/:id" element={<CustomStretch />} />
-          <Route path="/massage-gun" element={<MassageGun />} />
-          <Route path="/me" element={<Profile />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-        </Suspense>
-      </main>
-      <Footer />
+      {/* The footer waits for the route chunk so it can't jump up and down while a lazy page loads (CLS). */}
+      <Suspense
+        fallback={
+          <main id="main">
+            <div className="container route-loading" aria-busy="true" />
+          </main>
+        }
+      >
+        <main id="main">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/explore" element={<Explore />} />
+            <Route path="/explore/:region" element={<Explore />} />
+            <Route path="/library" element={<Library />} />
+            <Route path="/exercises" element={<Library key="exercises" mode="exercises" />} />
+            <Route path="/stretch/:id" element={<StretchDetail />} />
+            <Route path="/courses" element={<Courses />} />
+            <Route path="/courses/:id" element={<CourseDetail />} />
+            <Route path="/courses/:id/day/:day" element={<CourseSession />} />
+            <Route path="/custom/:id" element={<CustomStretch />} />
+            <Route path="/massage-gun" element={<MassageGun />} />
+            <Route path="/me" element={<Profile />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </main>
+        <Footer />
+      </Suspense>
       <TabBar />
     </BrowserRouter>
   )

@@ -45,7 +45,7 @@ export const COURSES: Course[] = [
     tone: 'yellow',
     minutes: 5,
     level: 1,
-    who: 'Anyone starting out. No gear, no floor-sitting skills needed.',
+    who: 'Anyone starting out. Everything is standing or on a chair: no floor, no kneeling, no gear beyond a chair and a wall.',
     phases: [
       {
         title: 'Week 1: Unlock',
@@ -54,9 +54,9 @@ export const COURSES: Course[] = [
         session: [
           { id: 'standing-lateral-stretch' },
           { id: 'side-neck-stretch' },
-          { id: 'cat-stretch' },
-          { id: 'kneeling-hip-flexor' },
-          { id: 'standing-hamstring-and-calf-stretch' },
+          { id: 'chair-upper-body-stretch' },
+          { id: 'standing-hip-flexors' },
+          { id: 'standing-gastrocnemius-calf-stretch' },
         ],
       },
       {
@@ -64,11 +64,11 @@ export const COURSES: Course[] = [
         days: 7,
         focus: 'The muscles sitting tightens most.',
         session: [
-          { id: 'worlds-greatest-stretch' },
           { id: 'calf-stretch-hands-against-wall' },
           { id: 'standing-elevated-quad-stretch' },
-          { id: 'one-knee-to-chest' },
-          { id: 'childs-pose' },
+          { id: 'chair-leg-extended-stretch' },
+          { id: 'standing-soleus-and-achilles-stretch' },
+          { id: 'standing-hip-flexors' },
         ],
       },
       {
@@ -77,10 +77,10 @@ export const COURSES: Course[] = [
         focus: 'Open the chest, free the upper back.',
         session: [
           { id: 'shoulder-stretch' },
-          { id: 'chest-and-front-of-shoulder-stretch' },
+          { id: 'standing-biceps-stretch' },
           { id: 'upper-back-stretch' },
           { id: 'spinal-stretch' },
-          { id: 'hug-knees-to-chest' },
+          { id: 'chin-to-chest-stretch' },
         ],
       },
     ],
@@ -289,7 +289,7 @@ export const COURSES: Course[] = [
     level: 2,
     who: 'Ankles that roll in when you walk (over-pronation), knees that cave inwards (knock knees), a late-firing VMO, or a knee that hyperextends.',
     disclaimer:
-      'Built from physio-style programming and research on foot and hip training for knee alignment. It doesn’t replace your physio: show them this plan, and stop anything that causes sharp or increasing pain.',
+      'Built from physio-style programming and research on foot and hip training for knee alignment. It doesn’t replace your physio: show them this plan, and stop anything that causes sharp or increasing pain. Not for use within 6 weeks of knee surgery or an acute knee injury unless your physio OKs it.',
     phases: [
       {
         title: 'Weeks 1–2: Switch on',

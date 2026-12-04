@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { ArrowLeftRight, ChevronLeft, ChevronRight, Columns2, ListOrdered, Pause, Play, Repeat } from 'lucide-react'
-import { hasPhotos, photos, type Stretch } from '../data/stretches'
+import { ArrowLeftRight, ChevronLeft, ChevronRight, Columns2, Hand, ListOrdered, Pause, Play, Repeat, RotateCw } from 'lucide-react'
+import { hasPhotos, isSinglePhoto, photoMode, photos, type Stretch } from '../data/stretches'
+import type { HoldInfo } from './HoldTimer'
 import { MoveMap } from './MoveMap'
 import { demoFrames, useWalkthrough, type DemoFrame, type Walkthrough } from '../lib/walkthrough'
 import { dwellMs, type StepRole } from '../lib/stepFrames'
@@ -15,6 +16,8 @@ type DemoProps = {
   /** Shared walkthrough state, when a step list elsewhere on the page stays in sync. */
   walk?: Walkthrough
   frames?: DemoFrame[] | null
+  /** live hold-timer state: pins the demo to the stretch photo while holding */
+  hold?: HoldInfo | null
 }
 
 /**
@@ -32,7 +35,13 @@ export function StretchDemo(props: DemoProps) {
           <MoveMap s={s} />
           <span className="demo-step tag is-toned tone-yellow">Target muscles</span>
         </div>
-        {controls ? <p className="demo-note">No photo for this drill yet. Follow the numbered steps; the highlighted muscles are what should be working.</p> : null}
+        {controls ? (
+          <p className="demo-note">
+            {photoMode(s) === 'none'
+              ? 'Photo coming soon: follow the steps. The highlighted muscles are what should be working.'
+              : 'No photo for this drill yet. Follow the numbered steps; the highlighted muscles are what should be working.'}
+          </p>
+        ) : null}
       </figure>
     )
   }
@@ -47,6 +56,7 @@ function CompactDemo({ s, eager = false, onLoop }: DemoProps) {
   const [state, setState] = useState({ id: s.id, frame: 0 as 0 | 1 })
   const frame = state.id === s.id ? state.frame : 0
   const [a, b] = photos(s)
+  const single = isSinglePhoto(s)
 
   useEffect(() => {
     if (!autoplay) return
@@ -62,7 +72,9 @@ function CompactDemo({ s, eager = false, onLoop }: DemoProps) {
       <div className="demo-frame">
         <img src={a} alt={`${s.name}: starting position`} className={frame === 0 ? 'is-on' : ''} loading={eager ? 'eager' : 'lazy'} width={720} height={480} />
         <img src={b} alt={`${s.name}: ${s.kind === 'stretch' ? 'stretch' : 'end'} position`} className={frame === 1 ? 'is-on' : ''} loading={eager ? 'eager' : 'lazy'} width={720} height={480} aria-hidden={frame !== 1} />
-        <span className="demo-step tag is-toned tone-yellow">{frame === 0 ? '1 · Start' : s.kind === 'stretch' ? '2 · Stretch' : '2 · Finish'}</span>
+        <span className="demo-step tag is-toned tone-yellow">
+          {single ? 'Hold this position' : frame === 0 ? '1 · Start' : s.kind === 'stretch' ? '2 · Stretch' : '2 · Finish'}
+        </span>
       </div>
     </figure>
   )
@@ -82,13 +94,21 @@ export function CueIcon({ cue, size = 14 }: { cue: DemoFrame['cue']; size?: numb
   return null
 }
 
-function GuidedDemo({ s, frames, eager = false, walk, onLoop }: DemoProps & { frames: DemoFrame[] }) {
-  const own = useWalkthrough(frames, s.id, { enabled: !walk, onLoop })
+const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`
+
+function GuidedDemo({ s, frames, eager = false, walk, onLoop, hold }: DemoProps & { frames: DemoFrame[] }) {
+  const holding = !!hold && (hold.status === 'running' || hold.status === 'paused' || hold.status === 'switch')
+  const own = useWalkthrough(frames, s.id, { enabled: !walk, onLoop, holding })
   const w = walk ?? own
   const [compare, setCompare] = useState(false)
   const isPhoto = frames[0]?.source === 'photo'
-  const showCompare = compare && isPhoto
-  const f = w.frame ?? frames[0]
+  const single = isPhoto && isSinglePhoto(s)
+  const canCompare = isPhoto && !single
+  const showCompare = compare && canCompare && !holding
+  const base = w.frame ?? frames[0]
+  // During a hold: switch sides shows the stretch mirrored; side 2 stays mirrored.
+  const mirrored = holding && hold && (hold.status === 'switch' || hold.side > 1) && isPhoto
+  const f: DemoFrame = mirrored ? { ...base, flip: !base.flip } : base
   const n = frames.length
   const endWord = s.kind === 'stretch' ? 'Stretch' : 'Finish'
 
@@ -138,6 +158,7 @@ function GuidedDemo({ s, frames, eager = false, walk, onLoop }: DemoProps & { fr
                 alt={on ? `${s.name}, ${stepLabel.toLowerCase()} (${f.label}): ${f.text}` : ''}
                 aria-hidden={!on}
                 className={on ? 'is-on' : ''}
+                data-source={isPhoto ? 'photo' : 'diagram'}
                 style={on && isPhoto ? frameStyle(w.alt ? { role: 'return' } : f, w.reduced) : undefined}
                 loading={eager || k < 2 ? 'eager' : 'lazy'}
                 width={720}
@@ -145,14 +166,31 @@ function GuidedDemo({ s, frames, eager = false, walk, onLoop }: DemoProps & { fr
               />
             )
           })}
-          <span className="demo-step tag is-toned tone-yellow">
-            {stepLabel} · {f.label}
+          <span className={`demo-step tag is-toned tone-yellow${holding ? ' is-holding' : ''}`}>
+            {holding && hold
+              ? hold.status === 'switch'
+                ? 'Switch sides'
+                : `Hold this${hold.status === 'running' ? ` · ${fmt(hold.left)}` : ' · paused'}`
+              : `${stepLabel} · ${f.label}`}
           </span>
-          {f.cue ? (
+          {holding && hold?.status === 'switch' ? (
+            <span className="demo-cue is-switch">
+              <ArrowLeftRight size={16} aria-hidden="true" strokeWidth={2.5} /> Switch sides
+            </span>
+          ) : f.badge === 'circle' ? (
+            <span className="demo-cue is-circle">
+              <RotateCw size={16} aria-hidden="true" strokeWidth={2.5} /> Circle slowly
+            </span>
+          ) : f.cue ? (
             <span className={`demo-cue is-${f.cue}`}>
               <CueIcon cue={f.cue} size={16} /> {f.cue === 'repeat' ? 'Repeat' : 'Switch sides'}
             </span>
+          ) : f.badge === 'hold' && (f.role === 'hold' || f.role === 'setup') ? (
+            <span className="demo-cue is-hold">
+              <Hand size={16} aria-hidden="true" strokeWidth={2.5} /> Hold this position
+            </span>
           ) : null}
+          {f.badge === 'circle' ? <span className="demo-orbit" aria-hidden="true" /> : null}
           {f.source === 'diagram' ? <span className="demo-exp tag">Experimental diagram</span> : null}
         </div>
       )}
@@ -163,7 +201,15 @@ function GuidedDemo({ s, frames, eager = false, walk, onLoop }: DemoProps & { fr
             <button type="button" className="btn btn-icon" onClick={w.prev} aria-label="Previous step">
               <ChevronLeft size={20} aria-hidden="true" strokeWidth={2.5} />
             </button>
-            <button type="button" className="btn btn-icon btn-primary" onClick={w.toggle} aria-label={w.playing ? 'Pause walkthrough' : 'Play walkthrough'} aria-pressed={w.playing}>
+            <button
+              type="button"
+              className="btn btn-icon btn-primary"
+              onClick={w.toggle}
+              disabled={holding}
+              title={holding ? 'Paused while you hold' : undefined}
+              aria-label={holding ? 'Walkthrough paused while you hold' : w.playing ? 'Pause walkthrough' : 'Play walkthrough'}
+              aria-pressed={w.playing}
+            >
               {w.playing ? <Pause size={20} aria-hidden="true" strokeWidth={2.5} /> : <Play size={20} aria-hidden="true" strokeWidth={2.5} />}
             </button>
             <button type="button" className="btn btn-icon" onClick={w.next} aria-label="Next step">
@@ -173,7 +219,7 @@ function GuidedDemo({ s, frames, eager = false, walk, onLoop }: DemoProps & { fr
         ) : (
           <p className="demo-compare-note">Start and finish, side by side.</p>
         )}
-        {isPhoto ? (
+        {canCompare && !holding ? (
           <div className="seg demo-seg" role="group" aria-label="Demo view">
             <button type="button" aria-pressed={!showCompare} onClick={() => setCompare(false)} aria-label="Step-by-step view" title="Step by step">
               <ListOrdered size={18} aria-hidden="true" strokeWidth={2.5} />

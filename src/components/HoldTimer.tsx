@@ -2,18 +2,51 @@ import { useEffect, useRef, useState } from 'react'
 import { Check, Pause, Play, RotateCcw } from 'lucide-react'
 import type { Stretch } from '../data/stretches'
 import { activityStore } from '../lib/activity'
+import { cues, unlockAudio, useWakeLock } from '../lib/cues'
 
-type Status = 'idle' | 'running' | 'paused' | 'switch' | 'done'
+export type HoldStatus = 'idle' | 'running' | 'paused' | 'switch' | 'done'
+type Status = HoldStatus
+/** What the page needs to know about a running hold (to pin the demo, etc.). */
+export interface HoldInfo {
+  status: HoldStatus
+  left: number
+  side: number
+  sides: number
+}
 
 const SEGMENTS = 12
 
-export function HoldTimer({ stretch, onDone, title = 'Hold timer' }: { stretch: Pick<Stretch, 'id' | 'name' | 'hold' | 'perSide'>; onDone?: () => void; title?: string }) {
+export function HoldTimer({
+  stretch,
+  onDone,
+  onStatus,
+  autoStart = false,
+  title = 'Hold timer',
+}: {
+  stretch: Pick<Stretch, 'id' | 'name' | 'hold' | 'perSide'>
+  onDone?: () => void
+  onStatus?: (info: HoldInfo) => void
+  /** start counting as soon as it mounts (hands-free sessions) */
+  autoStart?: boolean
+  title?: string
+}) {
   const sides = stretch.perSide ? 2 : 1
   const [side, setSide] = useState(1)
   const [left, setLeft] = useState(stretch.hold)
-  const [status, setStatus] = useState<Status>('idle')
-  const [message, setMessage] = useState('')
+  const [status, setStatus] = useState<Status>(autoStart ? 'running' : 'idle')
+  const [message, setMessage] = useState(autoStart ? 'Started automatically. Pause any time.' : '')
   const held = useRef(0)
+
+  useWakeLock(status === 'running' || status === 'switch')
+
+  useEffect(() => {
+    onStatus?.({ status, left, side, sides })
+  }, [onStatus, status, left, side, sides])
+
+  // 3-2-1 beeps
+  useEffect(() => {
+    if (status === 'running' && left > 0 && left <= 3) cues.tick()
+  }, [status, left])
 
   useEffect(() => {
     if (status !== 'running') return
@@ -30,7 +63,7 @@ export function HoldTimer({ stretch, onDone, title = 'Hold timer' }: { stretch: 
     if (side < sides) {
       setStatus('switch')
       setMessage('Switch sides! Side 2 starts in 3 seconds.')
-      navigator.vibrate?.(120)
+      cues.switchSides()
     } else {
       finish()
     }
@@ -54,7 +87,7 @@ export function HoldTimer({ stretch, onDone, title = 'Hold timer' }: { stretch: 
     activityStore.add({ stretchId: stretch.id, seconds })
     setStatus('done')
     setMessage(`Logged ${seconds}s of ${stretch.name}. Nice work.`)
-    navigator.vibrate?.([80, 60, 80])
+    cues.done()
     onDone?.()
   }
 
@@ -96,7 +129,7 @@ export function HoldTimer({ stretch, onDone, title = 'Hold timer' }: { stretch: 
         )}
       </div>
       <span className="sr-only" role="timer" aria-live="off">
-        {left} seconds left
+        {left} {left === 1 ? 'second' : 'seconds'} left
       </span>
 
       <div className="timer-bar" aria-hidden="true">
@@ -118,7 +151,10 @@ export function HoldTimer({ stretch, onDone, title = 'Hold timer' }: { stretch: 
           <button
             type="button"
             className="btn btn-primary btn-lg"
-            onClick={() => setStatus('running')}
+            onClick={() => {
+              unlockAudio()
+              setStatus('running')
+            }}
             disabled={status === 'switch'}
           >
             <Play size={20} aria-hidden="true" strokeWidth={2.5} /> {status === 'paused' ? 'Resume' : 'Start hold'}

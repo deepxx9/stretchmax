@@ -1,10 +1,13 @@
 import { useEffect, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Monitor, Moon, Play, RotateCcw, Sun, Wind } from 'lucide-react'
+import { Check, Hand, Monitor, Moon, Play, RotateCcw, Smartphone, Sun, Vibrate, Volume2, VolumeX, Wind } from 'lucide-react'
 import {
   MODES,
   MODE_INFO,
   PALETTES,
+  RESTS,
+  SOUNDS,
+  SOUND_INFO,
   PALETTE_INFO,
   STYLES,
   STYLE_INFO,
@@ -167,6 +170,55 @@ export default function Settings() {
                 onChange={(v) => update({ reduceMotion: v })}
                 icon={<Wind size={20} strokeWidth={2.5} />}
               />
+            </div>
+          </section>
+
+          <section className="card set-section" aria-labelledby="sound-h">
+            <h2 id="sound-h">Sound &amp; session</h2>
+            <h3 className="set-sub" id="sound-sub">Timer sound</h3>
+            <div className="set-options is-3 is-compact is-list" role="radiogroup" aria-labelledby="sound-sub">
+              {SOUNDS.map((so) => (
+                <Option key={so} name="sound" checked={s.sound === so} onChange={() => update({ sound: so })}>
+                  <span className="set-option-label">
+                    {so === 'off' ? <VolumeX size={16} aria-hidden="true" strokeWidth={2.5} /> : <Volume2 size={16} aria-hidden="true" strokeWidth={2.5} />}
+                    {SOUND_INFO[so].label}
+                  </span>
+                  <span className="set-option-blurb">{SOUND_INFO[so].blurb}</span>
+                </Option>
+              ))}
+            </div>
+            <div className="set-toggles">
+              <Toggle
+                label="Vibrate"
+                hint="Buzz on switch sides and when a hold is done (phones that support it)."
+                checked={s.vibrate}
+                onChange={(v) => update({ vibrate: v })}
+                icon={<Vibrate size={20} strokeWidth={2.5} />}
+              />
+              <Toggle
+                label="Keep screen awake"
+                hint="Stops your screen sleeping while a timer or rest is running."
+                checked={s.keepAwake}
+                onChange={(v) => update({ keepAwake: v })}
+                icon={<Smartphone size={20} strokeWidth={2.5} />}
+              />
+              <Toggle
+                label="Hands-free routines"
+                hint="In a course session, rest then start the next hold on its own."
+                checked={s.handsFree}
+                onChange={(v) => update({ handsFree: v })}
+                icon={<Hand size={20} strokeWidth={2.5} />}
+              />
+            </div>
+            <h3 className="set-sub" id="rest-sub">Rest between moves</h3>
+            <div className="set-options is-3 is-compact" role="radiogroup" aria-labelledby="rest-sub">
+              {RESTS.map((r) => (
+                <Option key={r} name="rest" checked={s.rest === r} onChange={() => update({ rest: r })}>
+                  <span className="set-option-label">
+                    {r}s<span className="sr-only"> rest</span>
+                  </span>
+                </Option>
+              ))}
             </div>
           </section>
 

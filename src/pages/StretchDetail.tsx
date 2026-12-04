@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AlertTriangle, ChevronRight, Clock, Dumbbell, ExternalLink, Lightbulb, Repeat, Wrench } from 'lucide-react'
 import { STRETCHES, STRETCH_BY_ID, EQUIPMENT_LABEL, POSITION_LABEL, isMain, summary } from '../data/stretches'
@@ -11,6 +11,8 @@ import { StretchDemo } from '../components/StretchDemo'
 import { ExperimentalNote, VideoSearch } from '../components/VideoSearch'
 import { StepList } from '../components/StepList'
 import { demoFrames, useWalkthrough } from '../lib/walkthrough'
+import type { HoldInfo } from '../components/HoldTimer'
+import { isHolding } from '../lib/dose'
 import NotFound from './NotFound'
 
 export default function StretchDetail() {
@@ -22,7 +24,8 @@ export default function StretchDetail() {
   }, [s])
 
   const frames = useMemo(() => (s ? demoFrames(s) : null), [s])
-  const walk = useWalkthrough(frames, s?.id ?? '')
+  const [hold, setHold] = useState<HoldInfo | null>(null)
+  const walk = useWalkthrough(frames, s?.id ?? '', { holding: isHolding(hold) })
 
   if (!s) return <NotFound />
 
@@ -55,7 +58,7 @@ export default function StretchDetail() {
 
       <div className="detail">
         <section className={`detail-stage card tone-${home.tone}`} aria-label="Demonstration">
-          <StretchDemo s={s} eager walk={walk} frames={frames} />
+          <StretchDemo s={s} eager walk={walk} frames={frames} hold={hold} />
         </section>
 
         <div className="detail-info">
@@ -83,7 +86,7 @@ export default function StretchDetail() {
               <Wrench size={13} aria-hidden="true" strokeWidth={2.5} /> {EQUIPMENT_LABEL[s.equipment]}
             </span>
           </div>
-          <MoveTracker key={s.id} s={s} />
+          <MoveTracker key={s.id} s={s} onStatus={setHold} />
         </div>
       </div>
 

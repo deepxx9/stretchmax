@@ -5,13 +5,14 @@ import { MoveMap } from './MoveMap'
 import { diagramSteps } from '../data/diagrams'
 import { REGION_BY_ID } from '../data/regions'
 import { LevelPips } from './LevelPips'
+import { prefetchStretchDetail } from '../lib/prefetch'
 
 export function StretchCard({ s }: { s: Stretch }) {
   const home = REGION_BY_ID[s.regions[0]]
   const d = hasPhotos(s) ? null : diagramSteps(s)
   const [start, end] = d ? [d[0], d[1] ?? d[0]] : photos(s)
   return (
-    <Link to={`/stretch/${s.id}`} className={`stretch-card card tone-${home.tone}`}>
+    <Link to={`/stretch/${s.id}`} className={`stretch-card card tone-${home.tone}`} onPointerEnter={prefetchStretchDetail} onTouchStart={prefetchStretchDetail} onFocus={prefetchStretchDetail}>
       <div className="stretch-card-photo">
         {hasPhotos(s) || d ? (
           <>
@@ -60,7 +61,7 @@ export function StretchRow({ s }: { s: Stretch }) {
   const d = hasPhotos(s) ? null : diagramSteps(s)
   const end = d ? d[1] ?? d[0] : photos(s)[1]
   return (
-    <Link to={`/stretch/${s.id}`} className="stretch-row">
+    <Link to={`/stretch/${s.id}`} className="stretch-row" onPointerEnter={prefetchStretchDetail} onTouchStart={prefetchStretchDetail} onFocus={prefetchStretchDetail}>
       {hasPhotos(s) || d ? (
         <img src={end} alt="" loading="lazy" width={120} height={80} />
       ) : (

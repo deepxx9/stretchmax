@@ -16,7 +16,16 @@ export function AccountCard() {
     setBusy(true)
     setErr(null)
     try {
-      await (await cloud()).signInWithEmail(email.trim())
+      // Don't leave the button stuck on "Sending…" if the network never answers.
+      let timer = 0
+      const timeout = new Promise<never>((_, reject) => {
+        timer = window.setTimeout(() => reject(new Error('The sign-in server didn’t answer in 15 seconds. Check your connection and try again.')), 15000)
+      })
+      try {
+        await Promise.race([(async () => (await cloud()).signInWithEmail(email.trim()))(), timeout])
+      } finally {
+        window.clearTimeout(timer)
+      }
       setSent(true)
     } catch (x) {
       setErr(x instanceof Error ? x.message : 'Could not send the link. Try again.')

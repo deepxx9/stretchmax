@@ -9,6 +9,8 @@ export type Mode = 'light' | 'dark' | 'system'
 export type Palette = 'orange' | 'emerald' | 'gold' | 'ocean' | 'rose' | 'violet' | 'mono'
 export type Style = 'bold' | 'rounded' | 'minimal' | 'glass'
 export type TextSize = 'normal' | 'large' | 'xl'
+export type Sound = 'off' | 'beeps' | 'voice'
+export type RestSeconds = 5 | 10 | 15
 
 export interface Settings {
   mode: Mode
@@ -19,6 +21,15 @@ export interface Settings {
   autoplay: boolean
   /** Force reduced motion even if the OS doesn't ask for it. */
   reduceMotion: boolean
+  /** Timer cues: generated beeps, or beeps + spoken prompts. */
+  sound: Sound
+  vibrate: boolean
+  /** Screen wake lock while a hold or hands-free session runs. */
+  keepAwake: boolean
+  /** Course sessions advance and start the next hold on their own. */
+  handsFree: boolean
+  /** Rest between moves in hands-free sessions. */
+  rest: RestSeconds
 }
 
 export const DEFAULTS: Settings = {
@@ -28,18 +39,26 @@ export const DEFAULTS: Settings = {
   text: 'normal',
   autoplay: true,
   reduceMotion: false,
+  sound: 'beeps',
+  vibrate: true,
+  keepAwake: true,
+  handsFree: true,
+  rest: 10,
 }
 
 export const MODES: Mode[] = ['light', 'dark', 'system']
 export const PALETTES: Palette[] = ['orange', 'emerald', 'gold', 'ocean', 'rose', 'violet', 'mono']
 export const STYLES: Style[] = ['bold', 'rounded', 'minimal', 'glass']
 export const TEXT_SIZES: TextSize[] = ['normal', 'large', 'xl']
+export const SOUNDS: Sound[] = ['off', 'beeps', 'voice']
+export const RESTS: RestSeconds[] = [5, 10, 15]
 
 const KEY = 'stretchmax:settings'
 /** Pre-settings key used by the old light/dark toggle. */
 const LEGACY_THEME_KEY = 'stretchmax:theme'
 
-const pick = <T extends string>(v: unknown, allowed: readonly T[], d: T): T => (allowed.includes(v as T) ? (v as T) : d)
+const pick = <T extends string | number>(v: unknown, allowed: readonly T[], d: T): T => (allowed.includes(v as T) ? (v as T) : d)
+const bool = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d)
 
 function sanitize(v: Partial<Record<keyof Settings, unknown>>): Settings {
   return {
@@ -47,8 +66,14 @@ function sanitize(v: Partial<Record<keyof Settings, unknown>>): Settings {
     palette: pick(v.palette, PALETTES, DEFAULTS.palette),
     style: pick(v.style, STYLES, DEFAULTS.style),
     text: pick(v.text, TEXT_SIZES, DEFAULTS.text),
-    autoplay: typeof v.autoplay === 'boolean' ? v.autoplay : DEFAULTS.autoplay,
-    reduceMotion: typeof v.reduceMotion === 'boolean' ? v.reduceMotion : DEFAULTS.reduceMotion,
+    autoplay: bool(v.autoplay, DEFAULTS.autoplay),
+    reduceMotion: bool(v.reduceMotion, DEFAULTS.reduceMotion),
+    // added in round 2: older saved settings simply fall back to the defaults
+    sound: pick(v.sound, SOUNDS, DEFAULTS.sound),
+    vibrate: bool(v.vibrate, DEFAULTS.vibrate),
+    keepAwake: bool(v.keepAwake, DEFAULTS.keepAwake),
+    handsFree: bool(v.handsFree, DEFAULTS.handsFree),
+    rest: pick(v.rest, RESTS, DEFAULTS.rest),
   }
 }
 
@@ -204,6 +229,12 @@ export const TEXT_INFO: Record<TextSize, { label: string; scale: number }> = {
   normal: { label: 'Normal', scale: 1 },
   large: { label: 'Large', scale: 1.125 },
   xl: { label: 'Extra large', scale: 1.25 },
+}
+
+export const SOUND_INFO: Record<Sound, { label: string; blurb: string }> = {
+  off: { label: 'Off', blurb: 'Silent timers' },
+  beeps: { label: 'Beeps', blurb: '3-2-1, switch, done' },
+  voice: { label: 'Voice', blurb: 'Beeps + spoken cues' },
 }
 
 export const isDefault = (s: Settings) => (Object.keys(DEFAULTS) as (keyof Settings)[]).every((k) => s[k] === DEFAULTS[k])

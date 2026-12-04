@@ -1,8 +1,12 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { STRETCH_BY_ID, photos } from '../data/stretches'
 
 export default function NotFound() {
   const s = STRETCH_BY_ID['childs-pose']
+  useEffect(() => {
+    document.title = 'Page not found · StretchMax'
+  }, [])
   return (
     <div className="container notfound">
       {s ? (

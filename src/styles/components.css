@@ -146,7 +146,7 @@
   gap: 2px;
   min-height: var(--tabbar-h);
   text-decoration: none;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--text-soft);
 }
@@ -297,7 +297,7 @@
 }
 .hero-stats dt {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -438,7 +438,7 @@ a.chip {
 }
 .filter-row legend {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -745,7 +745,7 @@ a.chip {
 }
 .score-label {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   text-transform: uppercase;
   font-weight: 700;
 }
@@ -776,7 +776,7 @@ a.chip {
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -1237,7 +1237,7 @@ a.chip {
 .hero-demo-link small {
   display: block;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   text-transform: uppercase;
   color: var(--text-soft);
 }
@@ -1291,7 +1291,7 @@ a.chip {
 }
 .finder-muscles {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -1356,7 +1356,7 @@ a.chip {
 }
 .stretch-row-text small {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   text-transform: uppercase;
   color: var(--text-soft);
   white-space: nowrap;
@@ -1475,7 +1475,7 @@ a.chip {
 }
 .stretch-card-muscles {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
   color: var(--text-soft);
@@ -1575,7 +1575,7 @@ a.chip {
   color: var(--on-primary);
   border: var(--bw-thin) solid var(--line);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 @media (max-width: 767px) {
   .filters-toggle {
@@ -1640,7 +1640,7 @@ a.chip {
 .target-kind {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   text-transform: uppercase;
   color: var(--text-soft);
 }
@@ -1688,16 +1688,19 @@ a.chip {
     font-size: 1rem;
   }
   .stretch-card-muscles {
-    font-size: 0.64rem;
+    font-size: 0.8rem;
   }
   .stretch-card-region {
     top: 6px;
     left: 6px;
-    font-size: 0.6rem;
+    max-width: calc(100% - 12px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.8rem;
     padding: 2px 6px;
   }
   .stretch-card-meta .tag {
-    font-size: 0.62rem;
+    font-size: 0.8rem;
     padding: 2px 6px;
   }
 }
@@ -1749,9 +1752,10 @@ a.chip {
 }
 @media (max-width: 599px) {
   .stretch-card-kind {
-    top: 6px;
+    top: auto;
+    bottom: 6px;
     right: 6px;
-    font-size: 0.6rem;
+    font-size: 0.8rem;
     padding: 2px 6px;
   }
 }
@@ -1799,7 +1803,7 @@ a.chip {
 }
 .kind-seg .count {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   opacity: 0.7;
 }
 
@@ -1842,7 +1846,7 @@ a.chip {
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -1971,7 +1975,7 @@ a.chip {
   border: var(--bw-thin) solid var(--line);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-decoration: none;
   background: var(--surface);
@@ -2044,7 +2048,7 @@ a.chip {
 }
 .phase-days {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   text-transform: uppercase;
   color: var(--text-soft);
 }
@@ -2066,7 +2070,7 @@ a.chip {
 .phase-dose strong {
   color: var(--text);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   text-transform: uppercase;
 }
 .note-grid {
@@ -2295,7 +2299,7 @@ a.chip {
 }
 .my-name small {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   text-transform: uppercase;
   color: var(--text-soft);
 }
@@ -2406,12 +2410,12 @@ a.chip {
   border: var(--bw-thin) solid var(--line);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
   background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgba(17, 17, 17, 0.08) 6px 12px);
 }
-.route-loading { min-height: 60vh; }
+.route-loading { min-height: 100dvh; }
 .strength {
   padding: var(--s5);
 }
@@ -2475,7 +2479,7 @@ a.chip {
   bottom: 12px;
   background: var(--surface);
   box-shadow: var(--shadow-xs);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 .experimental-note {
   display: flex;
@@ -2521,12 +2525,20 @@ a.chip {
 }
 
 /* ─── Massage gun guide ────────────────────────────────────────────────── */
-.top-nav-wide {
-  display: none;
+/* Desktop nav: tighten links between 900 and 1180 px so Massage gun fits too. */
+@media (min-width: 900px) and (max-width: 1179px) {
+  .top-nav {
+    gap: 2px;
+  }
+  .top-nav-link {
+    padding: 8px 9px;
+    gap: 6px;
+    font-size: 0.95rem;
+  }
 }
-@media (min-width: 1180px) {
-  .top-nav-wide {
-    display: inline-flex;
+@media (min-width: 900px) and (max-width: 1040px) {
+  .top-nav-link svg {
+    display: none;
   }
 }
 .gun-hero {
@@ -2702,7 +2714,7 @@ a.chip {
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-xs);
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -2919,7 +2931,7 @@ a.chip {
   background: var(--surface);
   color: var(--text);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 700;
   line-height: 1.5;
   text-transform: uppercase;
@@ -2969,7 +2981,7 @@ a.chip {
 }
 .step-now {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -3523,4 +3535,450 @@ a.chip {
 .demo-step.tag.is-toned,
 .set-preview-demo .tag.is-toned {
   --tone: var(--accent);
+}
+
+/* ─── Course session: layout, hands-free, rest card ────────────────────── */
+.session-main {
+  grid-template-areas: 'title' 'stage' 'track' 'nav';
+  gap: var(--s4);
+}
+.session-title {
+  grid-area: title;
+  min-width: 0;
+}
+.session-main > .detail-stage {
+  grid-area: stage;
+}
+.session-track {
+  grid-area: track;
+  min-width: 0;
+}
+.session-track .timer {
+  margin-top: 0;
+}
+.session-main > .session-nav {
+  grid-area: nav;
+  margin-top: 0;
+}
+.session-title .detail-title:focus {
+  outline: none;
+}
+.session-title .detail-title:focus-visible {
+  outline: 3px solid var(--focus);
+}
+@media (min-width: 960px) {
+  .session-main {
+    grid-template-columns: 1.05fr 0.95fr;
+    grid-template-areas: 'stage title' 'stage track' 'stage nav';
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--s6);
+  }
+  .session-main > .detail-stage {
+    align-self: start;
+  }
+  .session-main > .session-nav {
+    align-self: start;
+  }
+}
+.session-hf {
+  min-height: 44px;
+  padding: 6px 12px;
+  gap: 6px;
+  font-size: 0.92rem;
+}
+.session-hf.is-on {
+  --btn-bg: var(--accent);
+  --btn-fg: var(--on-block);
+}
+.session-hf::after {
+  content: 'Off';
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+.session-hf.is-on::after {
+  content: 'On';
+}
+@media (min-width: 600px) {
+  .session-hf {
+    margin-left: auto;
+  }
+  .session-hf + .session-steps {
+    margin-left: var(--s2);
+  }
+}
+@media (max-width: 599px) {
+  .session-hf {
+    margin-left: auto;
+    padding: 6px 10px;
+  }
+  .session-hf-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+}
+.session-rest {
+  display: grid;
+  gap: var(--s5);
+  padding: var(--s5);
+  align-items: center;
+  background: var(--stage);
+}
+@media (min-width: 760px) {
+  .session-rest {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .session-rest {
+    gap: var(--s3);
+    padding: var(--s4);
+  }
+  .session-rest-photo img,
+  .session-rest-tile {
+    aspect-ratio: auto;
+    height: min(26vh, 52vw);
+  }
+  .session-rest-hint {
+    margin: var(--s1, 4px) 0 var(--s3);
+  }
+}
+.session-rest-photo img,
+.session-rest-tile {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border: var(--bw) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.4rem;
+}
+.session-rest-title {
+  font-size: clamp(1.8rem, 6vw, 2.8rem);
+  text-transform: uppercase;
+}
+.session-rest-title:focus {
+  outline: none;
+}
+.session-rest-count {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(3.5rem, 14vw, 5rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.session-rest-hint {
+  color: var(--text-soft);
+  margin: var(--s2) 0 var(--s4);
+}
+.session-rest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+}
+
+/* Phones: title above a shorter demo, Start reachable without scrolling,
+   Back / Skip pinned above the tab bar. */
+@media (max-width: 640px) {
+  .session-bar {
+    margin: var(--s3) 0 var(--s3);
+    gap: var(--s2);
+  }
+  .session-main {
+    gap: var(--s3);
+  }
+  .session-title .eyebrow {
+    margin-bottom: 2px;
+  }
+  .session-title .detail-title {
+    font-size: clamp(1.5rem, 7vw, 2rem);
+  }
+  .session-title .session-dose {
+    margin: 4px 0 0;
+    font-size: 0.95rem;
+  }
+  .session-title .session-cue {
+    margin: var(--s2) 0 0;
+    padding: var(--s2) var(--s3);
+    font-size: 0.92rem;
+  }
+  .session-main > .detail-stage {
+    padding: var(--s2);
+    box-shadow: var(--shadow);
+  }
+  .session-main {
+    --session-demo-h: min(27vh, 52vw);
+  }
+  .session-main .demo-frame {
+    aspect-ratio: auto;
+    height: var(--session-demo-h);
+  }
+  /* controls float over the bottom-left of the photo */
+  .session-main .demo.is-guided {
+    position: relative;
+  }
+  .session-main .demo-controls {
+    position: absolute;
+    left: 8px;
+    top: calc(var(--session-demo-h) - 50px);
+    margin: 0;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .session-main .demo-controls .btn {
+    pointer-events: auto;
+    width: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    height: 42px;
+  }
+  .session-main .demo-seg,
+  .session-main .demo-compare-note {
+    display: none;
+  }
+  .session-main .demo-steps {
+    margin-top: 2px;
+  }
+  .session-main .demo-steps button {
+    min-height: 20px;
+    padding: 4px 0;
+  }
+  .session-main .demo-steps i {
+    height: 8px;
+  }
+  .session-main .demo-caption {
+    padding: var(--s2) var(--s3);
+    gap: 2px;
+  }
+  .session-main .demo-caption-h {
+    font-size: 0.95rem;
+  }
+  .session-main .demo-caption-h .step-n {
+    width: 22px;
+    height: 22px;
+    font-size: 0.8rem;
+  }
+  .session-main .demo-caption-text {
+    min-height: 0;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+  .session-main .demo-frame img {
+    object-position: 50% 18%;
+  }
+  .session-title .eyebrow {
+    display: none;
+  }
+  /* compact timer: readout and Start side by side */
+  .session-track .timer {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'top top' 'read act' 'bar bar' 'msg msg';
+    column-gap: var(--s3);
+    align-items: center;
+    padding: var(--s3) var(--s3);
+  }
+  .session-track .timer-top {
+    grid-area: top;
+  }
+  .session-track .timer-title {
+    font-size: 0.8rem;
+  }
+  .session-track .timer-top .tag {
+    padding: 1px 7px;
+  }
+  .session-track .timer-readout {
+    grid-area: read;
+    height: 56px;
+    justify-content: flex-start;
+    font-size: clamp(2.3rem, 10vw, 2.9rem);
+  }
+  .session-track .timer-readout svg {
+    width: 40px;
+    height: 40px;
+  }
+  .session-track .timer-readout .timer-switch {
+    font-size: 1.4rem;
+    padding: 2px 10px;
+  }
+  .session-track .rep-readout {
+    font-size: clamp(1.2rem, 6vw, 1.6rem);
+    white-space: nowrap;
+  }
+  .session-track .timer-actions {
+    grid-area: act;
+  }
+  .session-track .timer-actions .btn-lg {
+    min-height: 52px;
+    padding: 10px 14px;
+    font-size: 1rem;
+  }
+  .session-track .timer-bar {
+    grid-area: bar;
+    margin: var(--s2) 0 0;
+  }
+  .session-track .timer-msg {
+    grid-area: msg;
+    font-size: 0.85rem;
+  }
+  .session-track .timer-bar i {
+    height: 12px;
+  }
+  .session-track .timer-bar {
+    margin-bottom: var(--s3);
+  }
+  .session-track .timer-msg {
+    margin-top: var(--s2);
+  }
+  .session-main > .session-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+    z-index: 40;
+    padding: var(--s2) var(--s4);
+    background: var(--header-bg);
+    border-top: var(--bw-thin) solid var(--line);
+  }
+  .session-main > .session-nav .btn {
+    flex: 1;
+    min-height: 44px;
+  }
+  .session {
+    padding-bottom: 72px;
+  }
+}
+
+/* ─── Round 2: misc ────────────────────────────────────────────────────── */
+.page-head-link {
+  margin-top: var(--s2);
+}
+.set-sub {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-soft);
+  margin: var(--s4) 0 var(--s2);
+}
+.set-sub:first-of-type {
+  margin-top: 0;
+}
+.set-options.is-compact + .set-toggles {
+  margin-top: var(--s4);
+}
+.set-options.is-compact .set-option-label {
+  padding-right: 22px;
+}
+@media (max-width: 480px) {
+  .set-options.is-compact .set-option-blurb {
+    display: block;
+  }
+  .set-options.is-list {
+    grid-template-columns: 1fr;
+  }
+  .set-options.is-list .set-option {
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+    column-gap: var(--s2);
+  }
+}
+
+/* Extra-large text on a phone: one option per row, keep previews small. */
+@media (max-width: 480px) {
+  :root[data-text='xl'] .set-options.is-3:not(.is-compact) {
+    grid-template-columns: 1fr;
+  }
+  :root[data-text='xl'] .set-options.is-3:not(.is-compact) .set-option {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--s3);
+    padding-right: 36px;
+  }
+  :root[data-text='xl'] .set-options.is-3 .set-mode-pv {
+    width: 64px;
+    height: 40px;
+    flex: none;
+  }
+  :root[data-text='xl'] .set-options.is-palettes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  :root[data-text='xl'] .set-options.is-2 {
+    grid-template-columns: 1fr;
+  }
+}
+.set-option-label {
+  overflow-wrap: anywhere;
+}
+
+/* Timer readout: keep it inside the card at large text sizes. */
+:root[data-text='xl'] .timer-readout,
+:root[data-text='large'] .timer-readout {
+  font-size: clamp(2.8rem, 11vw, 4.2rem);
+}
+:root[data-text='xl'] .timer-switch {
+  font-size: clamp(1.4rem, 6vw, 2.2rem);
+}
+:root[data-text='xl'] .session-track .timer-readout {
+  font-size: clamp(1.9rem, 8.5vw, 2.6rem);
+}
+:root[data-text='xl'] .timer-title {
+  font-size: 0.8rem;
+}
+
+/* Dark mode: knock the bright white diagram renders down a notch. */
+[data-scheme='dark'] .demo-frame img[data-source='diagram'],
+[data-scheme='dark'] .step-thumb.is-diagram img {
+  filter: brightness(0.85);
+}
+
+/* Single-photo badges: hold / circle */
+.demo-cue.is-hold {
+  background: var(--mint);
+  color: var(--on-block);
+}
+.demo-cue.is-circle {
+  background: var(--lilac);
+  color: var(--on-block);
+}
+.demo-cue.is-circle svg {
+  animation: demo-spin 3s linear infinite;
+}
+.demo-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(34%, 160px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 3px dashed color-mix(in srgb, var(--surface) 85%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 25%, transparent);
+  pointer-events: none;
+  animation: demo-spin 6s linear infinite;
+  opacity: 0.85;
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-orbit,
+  .demo-cue.is-circle svg {
+    animation: none;
+  }
+}
+:root[data-motion='reduce'] .demo-orbit,
+:root[data-motion='reduce'] .demo-cue.is-circle svg {
+  animation: none;
 }

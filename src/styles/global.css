@@ -107,7 +107,14 @@ select {
   }
 }
 
+/* footer sticks to the bottom on short pages */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
 main {
+  flex: 1 0 auto;
   padding-bottom: calc(var(--tabbar-h) + var(--s6));
 }
 @media (min-width: 900px) {
@@ -265,7 +272,7 @@ main {
 }
 .chip .count {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   opacity: 0.75;
 }
 
@@ -277,7 +284,7 @@ main {
   border: var(--bw-thin) solid var(--line);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
