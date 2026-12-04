@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Clock, Flame, Layers, Shapes, Trash2, Zap } from 'lucide-react'
+import { ArrowRight, Clock, Flame, Layers, Settings as Gear, Shapes, Trash2, Zap } from 'lucide-react'
 import { activityStore, useActivity } from '../lib/activity'
 import { computeStats, RANKS } from '../lib/score'
 import { REGIONS, REGION_BY_ID, type RegionId } from '../data/regions'
@@ -50,9 +50,14 @@ export default function Profile() {
 
   return (
     <div className="container">
-      <header className="page-head">
-        <p className="eyebrow">Profile</p>
-        <h1>Your stretch stats</h1>
+      <header className="page-head page-head-row">
+        <div>
+          <p className="eyebrow">Profile</p>
+          <h1>Your stretch stats</h1>
+        </div>
+        <Link to="/settings" className="btn">
+          <Gear size={18} aria-hidden="true" strokeWidth={2.5} /> Settings
+        </Link>
       </header>
 
       <div className="profile-top">

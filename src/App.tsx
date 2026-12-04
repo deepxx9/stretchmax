@@ -13,6 +13,7 @@ const CourseDetail = lazy(() => import('./pages/CourseDetail'))
 const CourseSession = lazy(() => import('./pages/CourseSession'))
 const CustomStretch = lazy(() => import('./pages/CustomStretch'))
 const MassageGun = lazy(() => import('./pages/MassageGun'))
+const Settings = lazy(() => import('./pages/Settings'))
 import { cloud } from './lib/auth'
 
 function ScrollToTop() {
@@ -63,6 +64,7 @@ export default function App() {
           <Route path="/custom/:id" element={<CustomStretch />} />
           <Route path="/massage-gun" element={<MassageGun />} />
           <Route path="/me" element={<Profile />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         </Suspense>

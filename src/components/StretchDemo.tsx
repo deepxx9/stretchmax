@@ -1,158 +1,224 @@
-import { useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
+import { useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { ArrowLeftRight, ChevronLeft, ChevronRight, Columns2, ListOrdered, Pause, Play, Repeat } from 'lucide-react'
 import { hasPhotos, photos, type Stretch } from '../data/stretches'
 import { MoveMap } from './MoveMap'
-import { diagramSteps } from '../data/diagrams'
+import { demoFrames, useWalkthrough, type DemoFrame, type Walkthrough } from '../lib/walkthrough'
+import { dwellMs, type StepRole } from '../lib/stepFrames'
+import { useAutoplay } from '../lib/settings'
 
-export function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const on = () => setReduced(mq.matches)
-    mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
-  }, [])
-  return reduced
+type DemoProps = {
+  s: Stretch
+  /** false = lightweight card/hero version: no controls, no captions */
+  controls?: boolean
+  eager?: boolean
+  onLoop?: () => void
+  /** Shared walkthrough state, when a step list elsewhere on the page stays in sync. */
+  walk?: Walkthrough
+  frames?: DemoFrame[] | null
 }
 
-const FRAME_MS = [1600, 2600] // linger longer on the stretch itself
-
 /**
- * Real-person demonstration: flips between the start position and the stretch.
- * Autoplays unless the user prefers reduced motion; always controllable.
+ * Guided, step-by-step demonstration. Every written step gets a picture
+ * (real start/end photos, or mannequin diagrams), a caption and controls.
  */
-export function StretchDemo(props: { s: Stretch; controls?: boolean; eager?: boolean; onLoop?: () => void }) {
-  const steps = hasPhotos(props.s) ? null : diagramSteps(props.s)
-  if (steps) return <DiagramDemo {...props} frames={steps} />
-  if (!hasPhotos(props.s)) {
+export function StretchDemo(props: DemoProps) {
+  const { s, controls = true } = props
+  if (!controls && hasPhotos(s)) return <CompactDemo {...props} />
+  const frames = !controls ? null : props.frames !== undefined ? props.frames : demoFrames(s)
+  if (!frames) {
     return (
       <figure className="demo">
         <div className="demo-frame is-map">
-          <MoveMap s={props.s} />
+          <MoveMap s={s} />
           <span className="demo-step tag is-toned tone-yellow">Target muscles</span>
         </div>
-        {props.controls !== false ? <p className="demo-note">No photo for this drill yet. Follow the numbered steps; the highlighted muscles are what should be working.</p> : null}
+        {controls ? <p className="demo-note">No photo for this drill yet. Follow the numbered steps; the highlighted muscles are what should be working.</p> : null}
       </figure>
     )
   }
-  return <PhotoDemo {...props} />
+  return <GuidedDemo {...props} frames={frames} />
 }
 
-function PhotoDemo({ s, controls = true, eager = false, onLoop }: { s: Stretch; controls?: boolean; eager?: boolean; onLoop?: () => void }) {
-  const reduced = usePrefersReducedMotion()
-  const [frame, setFrame] = useState<0 | 1>(0)
-  const [playing, setPlaying] = useState(!reduced)
+const COMPACT_MS = [1600, 2600] // linger longer on the stretch itself
+
+/** Cards and the home hero: a light start ↔ stretch flip with no chrome. */
+function CompactDemo({ s, eager = false, onLoop }: DemoProps) {
+  const autoplay = useAutoplay()
+  const [state, setState] = useState({ id: s.id, frame: 0 as 0 | 1 })
+  const frame = state.id === s.id ? state.frame : 0
   const [a, b] = photos(s)
 
-  useEffect(() => setPlaying(!reduced), [reduced])
-  useEffect(() => setFrame(0), [s.id])
-
   useEffect(() => {
-    if (!playing) return
+    if (!autoplay) return
     const t = window.setTimeout(() => {
-      setFrame((f) => (f === 0 ? 1 : 0))
+      setState({ id: s.id, frame: frame === 0 ? 1 : 0 })
       if (frame === 1) onLoop?.()
-    }, FRAME_MS[frame])
+    }, COMPACT_MS[frame])
     return () => window.clearTimeout(t)
-  }, [playing, frame, onLoop])
+  }, [autoplay, frame, onLoop, s.id])
 
   return (
     <figure className="demo">
       <div className="demo-frame">
         <img src={a} alt={`${s.name}: starting position`} className={frame === 0 ? 'is-on' : ''} loading={eager ? 'eager' : 'lazy'} width={720} height={480} />
         <img src={b} alt={`${s.name}: ${s.kind === 'stretch' ? 'stretch' : 'end'} position`} className={frame === 1 ? 'is-on' : ''} loading={eager ? 'eager' : 'lazy'} width={720} height={480} aria-hidden={frame !== 1} />
-        <span className="demo-step tag is-toned tone-yellow" aria-live="off">
-          {frame === 0 ? '1 · Start' : s.kind === 'stretch' ? '2 · Stretch' : '2 · Finish'}
-        </span>
+        <span className="demo-step tag is-toned tone-yellow">{frame === 0 ? '1 · Start' : s.kind === 'stretch' ? '2 · Stretch' : '2 · Finish'}</span>
       </div>
-      {controls ? (
-        <div className="demo-controls">
-          <button type="button" className="btn btn-icon" onClick={() => setPlaying((p) => !p)} aria-label={playing ? 'Pause demonstration' : 'Play demonstration'}>
-            {playing ? <Pause size={18} aria-hidden="true" strokeWidth={2.5} /> : <Play size={18} aria-hidden="true" strokeWidth={2.5} />}
-          </button>
-          <div className="seg demo-seg" role="group" aria-label="Show position">
-            <button type="button" aria-pressed={frame === 0} onClick={() => { setPlaying(false); setFrame(0) }}>
-              Start
-            </button>
-            <button type="button" aria-pressed={frame === 1} onClick={() => { setPlaying(false); setFrame(1) }}>
-              Stretch
-            </button>
-          </div>
-          <div className="demo-progress" aria-hidden="true">
-            <i className={frame === 0 ? 'on' : ''} />
-            <i className={frame === 1 ? 'on' : ''} />
-          </div>
-        </div>
-      ) : null}
     </figure>
   )
 }
 
-const STEP_MS = 3200
+/** Gentle zoom per step so start → stretch reads like movement, not a slideshow. */
+const ZOOM: Record<StepRole, number> = { setup: 1, start: 1.02, move: 1.06, hold: 1.09, return: 1, repeat: 1.04, switch: 1.02 }
 
-/** Experimental mannequin diagrams: steps through one image per instruction. */
-function DiagramDemo({ s, frames, controls = true, eager = false }: { s: Stretch; frames: string[]; controls?: boolean; eager?: boolean }) {
-  const reduced = usePrefersReducedMotion()
-  const [i, setI] = useState(0)
-  const [playing, setPlaying] = useState(!reduced && controls)
+/** Zoom is transitioned (CSS `scale`); the mirror for "switch sides" is instant (`transform`). */
+function frameStyle(f: Pick<DemoFrame, 'role' | 'flip'>, reduced: boolean): CSSProperties {
+  return { scale: String(reduced ? 1 : ZOOM[f.role]), transform: f.flip ? 'scaleX(-1)' : undefined }
+}
+
+export function CueIcon({ cue, size = 14 }: { cue: DemoFrame['cue']; size?: number }) {
+  if (cue === 'repeat') return <Repeat size={size} aria-hidden="true" strokeWidth={2.5} />
+  if (cue === 'switch') return <ArrowLeftRight size={size} aria-hidden="true" strokeWidth={2.5} />
+  return null
+}
+
+function GuidedDemo({ s, frames, eager = false, walk, onLoop }: DemoProps & { frames: DemoFrame[] }) {
+  const own = useWalkthrough(frames, s.id, { enabled: !walk, onLoop })
+  const w = walk ?? own
+  const [compare, setCompare] = useState(false)
+  const isPhoto = frames[0]?.source === 'photo'
+  const showCompare = compare && isPhoto
+  const f = w.frame ?? frames[0]
   const n = frames.length
+  const endWord = s.kind === 'stretch' ? 'Stretch' : 'Finish'
 
-  useEffect(() => setPlaying(!reduced && controls), [reduced, controls])
-  useEffect(() => setI(0), [s.id])
-  useEffect(() => {
-    if (!playing) return
-    const t = window.setTimeout(() => setI((x) => (x + 1) % n), STEP_MS)
-    return () => window.clearTimeout(t)
-  }, [playing, i, n])
+  // Distinct images (2 for photos, one per step for diagrams), stacked for the crossfade.
+  const srcs = useMemo(() => [...new Set(frames.map((x) => x.src))], [frames])
+  const visible = w.alt && f.altSrc ? f.altSrc : f.src
 
-  const go = (d: number) => {
-    setPlaying(false)
-    setI((x) => (x + d + n) % n)
+  const onKey = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return
+    if (e.key === 'ArrowRight') w.next()
+    else if (e.key === 'ArrowLeft') w.prev()
+    else if (e.key === 'Home') w.seek(0)
+    else if (e.key === 'End') w.seek(n - 1)
+    else if ((e.key === ' ' || e.key === 'k') && e.target === e.currentTarget) w.toggle()
+    else return
+    e.preventDefault()
   }
 
+  const stepLabel = `Step ${w.i + 1} of ${n}`
+
   return (
-    <figure className="demo">
-      <div className="demo-frame">
-        {frames.map((src, k) => (
-          <img
-            key={src}
-            src={src}
-            alt={k === i ? `${s.name}, step ${k + 1}: ${s.steps[k] ?? ''}` : ''}
-            aria-hidden={k !== i}
-            className={k === i ? 'is-on' : ''}
-            loading={eager || k === 0 ? 'eager' : 'lazy'}
-            width={720}
-            height={480}
-          />
-        ))}
-        <span className="demo-step tag is-toned tone-yellow" aria-live="off">
-          Step {i + 1} of {n}
-        </span>
-        <span className="demo-exp tag">Experimental diagram</span>
-      </div>
-      {controls ? (
-        <>
-          <div className="demo-controls">
-            <button type="button" className="btn btn-icon" onClick={() => setPlaying((p) => !p)} aria-label={playing ? 'Pause steps' : 'Play steps'}>
-              {playing ? <Pause size={18} aria-hidden="true" strokeWidth={2.5} /> : <Play size={18} aria-hidden="true" strokeWidth={2.5} />}
-            </button>
-            <button type="button" className="btn btn-icon" onClick={() => go(-1)} aria-label="Previous step">
-              <ChevronLeft size={18} aria-hidden="true" strokeWidth={2.5} />
-            </button>
-            <button type="button" className="btn btn-icon" onClick={() => go(1)} aria-label="Next step">
-              <ChevronRight size={18} aria-hidden="true" strokeWidth={2.5} />
-            </button>
-            <div className="demo-progress" aria-hidden="true">
-              {frames.map((f, k) => (
-                <i key={f} className={k === i ? 'on' : ''} />
-              ))}
+    <figure
+      className="demo is-guided"
+      id={w.id}
+      tabIndex={0}
+      onKeyDown={onKey}
+      aria-roledescription="step-by-step demonstration"
+      aria-label={`${s.name}: step-by-step demonstration. Use the left and right arrow keys to change step.`}
+    >
+      {showCompare ? (
+        <div className="demo-compare">
+          {photos(s).map((src, k) => (
+            <div key={src} className="demo-frame">
+              <img src={src} alt={`${s.name}: ${k === 0 ? 'starting position' : `${endWord.toLowerCase()} position`}`} className="is-on" width={720} height={480} />
+              <span className="demo-step tag is-toned tone-yellow">{k === 0 ? '1 · Start' : `2 · ${endWord}`}</span>
             </div>
+          ))}
+        </div>
+      ) : (
+        <div className={`demo-frame${isPhoto ? ' is-photo' : ''}`}>
+          {srcs.map((src, k) => {
+            const on = src === visible
+            return (
+              <img
+                key={src}
+                src={src}
+                alt={on ? `${s.name}, ${stepLabel.toLowerCase()} (${f.label}): ${f.text}` : ''}
+                aria-hidden={!on}
+                className={on ? 'is-on' : ''}
+                style={on && isPhoto ? frameStyle(w.alt ? { role: 'return' } : f, w.reduced) : undefined}
+                loading={eager || k < 2 ? 'eager' : 'lazy'}
+                width={720}
+                height={480}
+              />
+            )
+          })}
+          <span className="demo-step tag is-toned tone-yellow">
+            {stepLabel} · {f.label}
+          </span>
+          {f.cue ? (
+            <span className={`demo-cue is-${f.cue}`}>
+              <CueIcon cue={f.cue} size={16} /> {f.cue === 'repeat' ? 'Repeat' : 'Switch sides'}
+            </span>
+          ) : null}
+          {f.source === 'diagram' ? <span className="demo-exp tag">Experimental diagram</span> : null}
+        </div>
+      )}
+
+      <div className="demo-controls">
+        {!showCompare ? (
+          <>
+            <button type="button" className="btn btn-icon" onClick={w.prev} aria-label="Previous step">
+              <ChevronLeft size={20} aria-hidden="true" strokeWidth={2.5} />
+            </button>
+            <button type="button" className="btn btn-icon btn-primary" onClick={w.toggle} aria-label={w.playing ? 'Pause walkthrough' : 'Play walkthrough'} aria-pressed={w.playing}>
+              {w.playing ? <Pause size={20} aria-hidden="true" strokeWidth={2.5} /> : <Play size={20} aria-hidden="true" strokeWidth={2.5} />}
+            </button>
+            <button type="button" className="btn btn-icon" onClick={w.next} aria-label="Next step">
+              <ChevronRight size={20} aria-hidden="true" strokeWidth={2.5} />
+            </button>
+          </>
+        ) : (
+          <p className="demo-compare-note">Start and finish, side by side.</p>
+        )}
+        {isPhoto ? (
+          <div className="seg demo-seg" role="group" aria-label="Demo view">
+            <button type="button" aria-pressed={!showCompare} onClick={() => setCompare(false)} aria-label="Step-by-step view" title="Step by step">
+              <ListOrdered size={18} aria-hidden="true" strokeWidth={2.5} />
+              <span className="demo-seg-text">Steps</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={showCompare}
+              onClick={() => {
+                w.setPlaying(false)
+                setCompare(true)
+              }}
+              aria-label="Start and finish side by side"
+              title="Start / finish side by side"
+            >
+              <Columns2 size={18} aria-hidden="true" strokeWidth={2.5} />
+              <span className="demo-seg-text">Compare</span>
+            </button>
           </div>
-          <p className="demo-caption">
-            <strong>Step {i + 1}.</strong> {s.steps[i]}
-          </p>
+        ) : null}
+      </div>
+
+      {!showCompare ? (
+        <>
+          <ol className="demo-steps" aria-label="Steps">
+            {frames.map((x, k) => (
+              <li key={k} className={k < w.i ? 'is-past' : k === w.i ? 'is-on' : ''}>
+                <button type="button" onClick={() => w.seek(k)} aria-label={`Go to step ${k + 1}: ${x.label}`} aria-current={k === w.i ? 'step' : undefined}>
+                  <i style={k === w.i && w.playing ? ({ '--dwell': `${dwellMs(x.text)}ms` } as CSSProperties) : undefined} className={k === w.i && w.playing ? 'is-timing' : ''} />
+                </button>
+              </li>
+            ))}
+          </ol>
+          <figcaption className="demo-caption" aria-live={w.playing ? 'off' : 'polite'}>
+            <span className="demo-caption-h">
+              <span className="step-n" aria-hidden="true">
+                {w.i + 1}
+              </span>
+              <strong>{f.label}</strong>
+              <span className="demo-caption-of">
+                {w.i + 1}/{n}
+              </span>
+            </span>
+            <span className="demo-caption-text">{f.text}</span>
+          </figcaption>
         </>
       ) : null}
     </figure>

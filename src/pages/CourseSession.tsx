@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, Lightbulb, PartyPopper, SkipForward, X } from 'lucide-react'
 import { COURSE_BY_ID, dayPlan, sessionMoves, totalDays } from '../data/courses'
 import { StretchDemo } from '../components/StretchDemo'
+import { StepList } from '../components/StepList'
+import { demoFrames, useWalkthrough } from '../lib/walkthrough'
 import { MoveTracker } from '../components/RepLogger'
 import { courseStore } from '../lib/courseProgress'
 import NotFound from './NotFound'
@@ -24,6 +26,9 @@ export default function CourseSession() {
   const plan = c ? dayPlan(c, dayIndex) : null
   const moves = plan ? sessionMoves(plan.phase.session) : []
   const finished = step >= moves.length && moves.length > 0
+  const current = !finished ? moves[step]?.move : undefined
+  const frames = current ? demoFrames(current) : null
+  const walk = useWalkthrough(frames, `${step}-${current?.id ?? ''}`)
 
   useEffect(() => {
     if (finished && c && !marked.current) {
@@ -96,7 +101,7 @@ export default function CourseSession() {
 
       <div className="detail session-main">
         <section className={`detail-stage card tone-${c.tone}`} aria-label="Demonstration">
-          <StretchDemo key={move.id} s={move} eager />
+          <StretchDemo key={move.id} s={move} eager walk={walk} frames={frames} />
         </section>
         <div className="detail-info">
           <p className="eyebrow">{plan.phase.title}</p>
@@ -136,13 +141,9 @@ export default function CourseSession() {
 
       <details className="card session-steps-card">
         <summary>
-          <Check size={18} aria-hidden="true" strokeWidth={2.5} /> How to do it
+          <Check size={18} aria-hidden="true" strokeWidth={2.5} /> All steps with pictures
         </summary>
-        <ol>
-          {move.steps.map((t, i) => (
-            <li key={i}>{t}</li>
-          ))}
-        </ol>
+        <StepList s={move} frames={frames} walk={walk} compact />
         {move.tips?.length ? (
           <ul className="howto-tips">
             {move.tips.map((t) => (

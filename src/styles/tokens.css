@@ -3,6 +3,13 @@
  * Source: UI UX Pro Max → Fitness/Gym App reasoning ("Vibrant & Block-based",
  * energetic orange) + Neubrutalism style (hard borders, offset shadows, flat colour).
  * Every component reads semantic tokens only — no raw hex in components.
+ *
+ * Display settings (src/lib/settings.ts) switch these on <html>:
+ *   data-scheme  light | dark            (resolved from Light / Dark / System)
+ *   data-palette emerald | gold | ocean | rose | violet | mono   (absent = orange)
+ *   data-style   rounded | minimal | glass                       (absent = bold)
+ *   data-text    large | xl                                      (absent = normal)
+ *   data-motion  reduce
  */
 :root {
   color-scheme: light;
@@ -17,17 +24,22 @@
   --on-block: #111111;
 
   /* Semantic surface + text */
-  --bg: #fff3dc;
+  --bg: var(--pal-bg, #fff3dc);
   --bg-grid: rgba(17, 17, 17, 0.06);
+  --header-bg: var(--bg);
   --surface: #ffffff;
-  --surface-2: #ffe7c2;
-  --stage: #ffe7c2;
+  --surface-2: var(--pal-s2, #ffe7c2);
+  --stage: var(--pal-s2, #ffe7c2);
   --ink: #111111;
   --text: #111111;
   --text-soft: #3d3a35;
   --shadow-ink: #111111;
-  --primary: var(--orange);
-  --on-primary: #111111;
+  /* soft (blurred) shadow colour used by the Rounded / Glass styles */
+  --soft-shadow: rgba(60, 38, 16, 0.14);
+  --primary: var(--pal-primary, #ff6b35);
+  --on-primary: var(--pal-on-primary, #111111);
+  /* secondary highlight: active nav, pressed chips, "next" markers (text on it = --on-block) */
+  --accent: var(--pal-accent, var(--yellow));
   --danger: #e5383b;
   --focus: #2563eb;
 
@@ -42,12 +54,23 @@
   --font-mono: 'Space Mono', ui-monospace, monospace;
 
   /* Shape */
+  --line: var(--ink);
   --bw: 3px;
+  --bw-thin: 2px;
+  --radius-sm: 4px;
   --radius: 6px;
   --radius-lg: 10px;
+  --shadow-xxs: 1px 1px 0 var(--shadow-ink);
+  --shadow-xs: 2px 2px 0 var(--shadow-ink);
   --shadow-sm: 3px 3px 0 var(--shadow-ink);
+  --shadow-hover: 4px 4px 0 var(--shadow-ink);
   --shadow: 5px 5px 0 var(--shadow-ink);
   --shadow-lg: 8px 8px 0 var(--shadow-ink);
+  --shadow-press: 0 0 0 var(--shadow-ink);
+  /* press = translate into the shadow; hover = lift out of it */
+  --press-shift: 3px;
+  --lift: -1px;
+  --lift-lg: -2px;
 
   /* Space (8pt rhythm) */
   --s1: 4px;
@@ -70,38 +93,197 @@
   --maxw: 1180px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-    --bg: #121110;
-    --bg-grid: rgba(244, 237, 224, 0.05);
-    --surface: #1d1b19;
-    --surface-2: #2a2622;
-    --stage: #24211e;
-    --ink: #f4ede0;
-    --text: #f4ede0;
-    --text-soft: #c9c1b3;
-    --shadow-ink: #000000;
-    --focus: #7cb4ff;
-    --map-idle: #3a352f;
-    --map-skin: #2b2723;
-    --map-base: #3d3730;
-  }
-}
-
-:root[data-theme='dark'] {
+:root[data-scheme='dark'] {
   color-scheme: dark;
   --bg: #121110;
   --bg-grid: rgba(244, 237, 224, 0.05);
   --surface: #1d1b19;
-  --surface-2: #2a2622;
-  --stage: #24211e;
+  --surface-2: var(--pal-s2-d, #2a2622);
+  --stage: var(--pal-stage-d, #24211e);
   --ink: #f4ede0;
   --text: #f4ede0;
   --text-soft: #c9c1b3;
   --shadow-ink: #000000;
+  --soft-shadow: rgba(0, 0, 0, 0.5);
   --focus: #7cb4ff;
   --map-idle: #3a352f;
   --map-skin: #2b2723;
   --map-base: #3d3730;
+}
+
+/* ─── Colour themes (accent palettes) ──────────────────────────────────────
+ * --pal-primary always carries #111 text (≥ 6:1, WCAG AA) except Graphite,
+ * which flips to white-on-ink in light mode and ink-on-cream in dark mode.
+ * Light-mode backgrounds pick up a faint tint of the palette; dark mode keeps
+ * the neutral charcoal with a hint of the hue in raised surfaces.
+ */
+:root[data-palette='emerald'] {
+  --pal-primary: #2ec27e;
+  --pal-accent: #c6f4a6;
+  --pal-bg: #eef8ef;
+  --pal-s2: #d3f1dc;
+  --pal-s2-d: #1f2b24;
+  --pal-stage-d: #1b2620;
+}
+:root[data-palette='gold'] {
+  --pal-primary: #f2b705;
+  --pal-accent: #ffe08a;
+  --pal-bg: #fff8e1;
+  --pal-s2: #ffecb0;
+  --pal-s2-d: #2d281a;
+  --pal-stage-d: #272217;
+}
+:root[data-palette='ocean'] {
+  --pal-primary: #38a3e8;
+  --pal-accent: #a8e6f0;
+  --pal-bg: #ecf5fb;
+  --pal-s2: #d2e8f7;
+  --pal-s2-d: #1c2630;
+  --pal-stage-d: #19222b;
+}
+:root[data-palette='rose'] {
+  --pal-primary: #ff5d8f;
+  --pal-accent: #ffd0dc;
+  --pal-bg: #fdf0f3;
+  --pal-s2: #fbd8e2;
+  --pal-s2-d: #2e1f25;
+  --pal-stage-d: #281b20;
+}
+:root[data-palette='violet'] {
+  --pal-primary: #9d7dff;
+  --pal-accent: #dccfff;
+  --pal-bg: #f3f0fe;
+  --pal-s2: #e2dafd;
+  --pal-s2-d: #25212f;
+  --pal-stage-d: #201d29;
+}
+:root[data-palette='mono'] {
+  --pal-primary: #1a1a1a;
+  --pal-on-primary: #ffffff;
+  --pal-accent: #e4e4e1;
+  --pal-bg: #f5f5f3;
+  --pal-s2: #e7e7e4;
+  --pal-s2-d: #262626;
+  --pal-stage-d: #212121;
+}
+:root[data-palette='mono'][data-scheme='dark'] {
+  --pal-primary: #f2efe9;
+  --pal-on-primary: #111111;
+  --pal-accent: #d6d4cf;
+}
+
+/* ─── Styles ──────────────────────────────────────────────────────────────
+ * Bold (default) = neubrutalism above. The others only override tokens.
+ */
+
+/* Rounded: big soft radii, thinner borders, blurred drop shadows (no hard offset). */
+:root[data-style='rounded'] {
+  --bw: 2px;
+  --bw-thin: 1.5px;
+  --line: color-mix(in srgb, var(--ink) 75%, transparent);
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --shadow-xxs: 0 1px 2px var(--soft-shadow);
+  --shadow-xs: 0 2px 6px var(--soft-shadow);
+  --shadow-sm: 0 3px 10px var(--soft-shadow);
+  --shadow-hover: 0 6px 16px var(--soft-shadow);
+  --shadow: 0 8px 24px var(--soft-shadow);
+  --shadow-lg: 0 14px 36px var(--soft-shadow);
+  --shadow-press: 0 1px 2px var(--soft-shadow);
+  --press-shift: 1px;
+  --lift: -1px;
+  --lift-lg: -2px;
+}
+
+/* Ultra minimal: hairlines, no shadows, no grid, muted blocks, roomy spacing. */
+:root[data-style='minimal'] {
+  --bg: #fafaf8;
+  --bg-grid: transparent;
+  --surface: #ffffff;
+  --surface-2: #f2f2ef;
+  --stage: #f2f2ef;
+  --text-soft: #5b5852;
+  --line: rgba(17, 17, 17, 0.14);
+  --bw: 1px;
+  --bw-thin: 1px;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow-xxs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-hover: none;
+  --shadow: none;
+  --shadow-lg: none;
+  --shadow-press: none;
+  --press-shift: 0px;
+  --lift: 0px;
+  --lift-lg: 0px;
+  /* muted blocks */
+  --orange: #ffd9c9;
+  --yellow: #fff0b8;
+  --mint: #c9f2df;
+  --blue: #d3e6f8;
+  --pink: #ffd9e6;
+  --lilac: #e6ddff;
+  --accent: color-mix(in srgb, var(--primary) 16%, #ffffff);
+  --s5: 28px;
+  --s6: 40px;
+  --s7: 64px;
+  --s8: 88px;
+}
+:root[data-style='minimal'][data-scheme='dark'] {
+  --bg: #0f0f0f;
+  --surface: #161616;
+  --surface-2: #1d1d1d;
+  --stage: #1a1a1a;
+  --text-soft: #b3aea6;
+  --line: rgba(244, 237, 224, 0.14);
+  --orange: #4a2a1e;
+  --yellow: #463b17;
+  --mint: #173d2c;
+  --blue: #1b3249;
+  --pink: #4a2232;
+  --lilac: #302a4d;
+  --on-block: #f4ede0;
+  --accent: color-mix(in srgb, var(--primary) 26%, #161616);
+}
+
+/* Glass / Soft: frosted translucent panels over a soft colour wash. */
+:root[data-style='glass'] {
+  --bg-grid: transparent;
+  --surface: rgba(255, 255, 255, 0.62);
+  --header-bg: rgba(255, 255, 255, 0.55);
+  --line: rgba(255, 255, 255, 0.85);
+  --bw: 1.5px;
+  --bw-thin: 1px;
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --soft-shadow: rgba(40, 30, 60, 0.12);
+  --shadow-xxs: 0 1px 2px var(--soft-shadow);
+  --shadow-xs: 0 2px 8px var(--soft-shadow);
+  --shadow-sm: 0 4px 14px var(--soft-shadow);
+  --shadow-hover: 0 8px 22px var(--soft-shadow);
+  --shadow: 0 10px 30px var(--soft-shadow);
+  --shadow-lg: 0 16px 44px var(--soft-shadow);
+  --shadow-press: 0 1px 3px var(--soft-shadow);
+  --press-shift: 1px;
+  --lift: -1px;
+  --lift-lg: -2px;
+}
+:root[data-style='glass'][data-scheme='dark'] {
+  --surface: rgba(38, 36, 34, 0.6);
+  --header-bg: rgba(18, 17, 16, 0.6);
+  --line: rgba(255, 255, 255, 0.14);
+  --soft-shadow: rgba(0, 0, 0, 0.45);
+}
+
+/* ─── Text size ───────────────────────────────────────────────────────── */
+:root[data-text='large'] {
+  font-size: 112.5%;
+}
+:root[data-text='xl'] {
+  font-size: 125%;
 }

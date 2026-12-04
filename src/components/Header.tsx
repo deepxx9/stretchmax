@@ -1,5 +1,5 @@
 import { NavLink, Link } from 'react-router-dom'
-import { BookOpen, CalendarCheck, Home, Moon, PersonStanding, Sun, UserRound, Zap } from 'lucide-react'
+import { BookOpen, CalendarCheck, Home, Moon, PersonStanding, Settings as Gear, Sun, UserRound, Zap } from 'lucide-react'
 import { Logo } from './Logo'
 import { useTheme } from '../lib/theme'
 import { displayName, useAuth } from '../lib/auth'
@@ -50,6 +50,9 @@ export function Header() {
         >
           {isDark ? <Sun size={20} aria-hidden="true" strokeWidth={2.5} /> : <Moon size={20} aria-hidden="true" strokeWidth={2.5} />}
         </button>
+        <NavLink to="/settings" className="btn btn-icon settings-link" aria-label="Settings" title="Settings">
+          <Gear size={20} aria-hidden="true" strokeWidth={2.5} />
+        </NavLink>
       </div>
     </header>
   )

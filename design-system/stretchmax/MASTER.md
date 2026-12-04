@@ -27,3 +27,8 @@ Global source of truth for every page. Derived with the **UI UX Pro Max** skill
 5. Focus: 3px solid `--focus` ring, never removed.
 6. Body map labels are the keyboard/screen-reader controls; blocks are mouse/touch shortcuts. On phones, a region chip list is the primary control.
 7. Demos: real-person start/end photos (free-exercise-db), crossfaded; the body map uses anatomical muscle paths. Orange = primary target, hatched orange = secondary, always paired with a text list.
+8. Demos are a guided walkthrough: every written step maps to a picture (`src/lib/stepFrames.ts` heuristic → `src/lib/walkthrough.ts`), with caption, Prev/Play/Next, a step bar and a synced step list (`StepList`). Cards/hero use the lightweight start↔end flip.
+
+## Display settings (`/settings`, `src/lib/settings.ts`)
+Applied as attributes on `<html>` (inline script in `index.html` prevents a flash): `data-scheme` light|dark, `data-palette` (orange default · emerald · gold · ocean · rose · violet · mono), `data-style` (bold default · rounded · minimal · glass), `data-text` (large · xl → root font-size), `data-motion="reduce"`.
+Styles and palettes only override tokens in `tokens.css`. Components must use the shape tokens — `--line`, `--bw`/`--bw-thin`, `--radius-sm`/`--radius`/`--radius-lg`, `--shadow-xxs…--shadow-lg`, `--shadow-press`, `--press-shift`/`--lift` — and `--accent` (not `--yellow`) for highlights, so every style works.

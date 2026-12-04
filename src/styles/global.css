@@ -20,7 +20,7 @@ body {
   background-size: 32px 32px;
   color: var(--text);
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.55;
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
@@ -63,7 +63,7 @@ select {
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .sr-only {
@@ -83,9 +83,9 @@ select {
   left: 12px;
   top: -60px;
   z-index: 100;
-  background: var(--yellow);
+  background: var(--accent);
   color: var(--on-block);
-  border: var(--bw) solid var(--ink);
+  border: var(--bw) solid var(--line);
   padding: 8px 14px;
   font-weight: 700;
   text-decoration: none;
@@ -152,7 +152,7 @@ main {
   width: 12px;
   height: 12px;
   background: var(--primary);
-  border: 2px solid var(--ink);
+  border: var(--bw-thin) solid var(--line);
 }
 .lede {
   color: var(--text-soft);
@@ -163,7 +163,7 @@ main {
 /* ─── Blocks: card / button / chip ───────────────────────────────────────── */
 .card {
   background: var(--surface);
-  border: var(--bw) solid var(--ink);
+  border: var(--bw) solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
 }
@@ -179,7 +179,7 @@ main {
   padding: 10px 20px;
   background: var(--btn-bg);
   color: var(--btn-fg);
-  border: var(--bw) solid var(--ink);
+  border: var(--bw) solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
   font-family: var(--font-display);
@@ -195,12 +195,12 @@ main {
   user-select: none;
 }
 .btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--shadow-ink);
+  transform: translate(var(--lift), var(--lift));
+  box-shadow: var(--shadow-hover);
 }
 .btn:active {
-  transform: translate(3px, 3px);
-  box-shadow: 0 0 0 var(--shadow-ink);
+  transform: translate(var(--press-shift), var(--press-shift));
+  box-shadow: var(--shadow-press);
 }
 .btn[disabled],
 .btn[aria-disabled='true'] {
@@ -241,7 +241,7 @@ main {
   gap: 6px;
   min-height: 44px;
   padding: 6px 14px;
-  border: 2px solid var(--ink);
+  border: var(--bw-thin) solid var(--line);
   border-radius: 999px;
   background: var(--surface);
   color: var(--text);
@@ -255,13 +255,13 @@ main {
     background-color var(--t-fast) var(--ease);
 }
 .chip:hover {
-  box-shadow: 2px 2px 0 var(--shadow-ink);
-  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-xs);
+  transform: translate(var(--lift), var(--lift));
 }
 .chip[aria-pressed='true'] {
-  background: var(--chip-on, var(--yellow));
+  background: var(--chip-on, var(--accent));
   color: var(--on-block);
-  box-shadow: 2px 2px 0 var(--shadow-ink);
+  box-shadow: var(--shadow-xs);
 }
 .chip .count {
   font-family: var(--font-mono);
@@ -274,8 +274,8 @@ main {
   align-items: center;
   gap: 5px;
   padding: 3px 9px;
-  border: 2px solid var(--ink);
-  border-radius: 4px;
+  border: var(--bw-thin) solid var(--line);
+  border-radius: var(--radius-sm);
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 700;
@@ -311,6 +311,26 @@ main {
   background: currentColor;
 }
 
+/* ─── Style: Glass / Soft ───────────────────────────────────────────────── */
+:root[data-style='glass'] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(60vmax 50vmax at 0% 0%, color-mix(in srgb, var(--primary) 30%, transparent), transparent 70%),
+    radial-gradient(50vmax 45vmax at 100% 20%, color-mix(in srgb, var(--lilac) 32%, transparent), transparent 70%),
+    radial-gradient(55vmax 50vmax at 40% 100%, color-mix(in srgb, var(--blue) 26%, transparent), transparent 70%);
+  background-size: auto;
+  background-attachment: fixed;
+}
+:root[data-style='glass'] .site-header,
+:root[data-style='glass'] .tab-bar {
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+:root[data-style='glass'] .card {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
 /* ─── Motion safety ─────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -321,4 +341,13 @@ main {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+/* Same, when switched on in Settings */
+:root[data-motion='reduce'] *,
+:root[data-motion='reduce'] *::before,
+:root[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }

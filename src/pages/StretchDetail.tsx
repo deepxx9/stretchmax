@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AlertTriangle, ChevronRight, Clock, Dumbbell, ExternalLink, Lightbulb, Repeat, Wrench } from 'lucide-react'
 import { STRETCHES, STRETCH_BY_ID, EQUIPMENT_LABEL, POSITION_LABEL, isMain, summary } from '../data/stretches'
@@ -9,7 +9,8 @@ import { LevelPips } from '../components/LevelPips'
 import { StretchCard } from '../components/StretchCard'
 import { StretchDemo } from '../components/StretchDemo'
 import { ExperimentalNote, VideoSearch } from '../components/VideoSearch'
-import { diagramSteps } from '../data/diagrams'
+import { StepList } from '../components/StepList'
+import { demoFrames, useWalkthrough } from '../lib/walkthrough'
 import NotFound from './NotFound'
 
 export default function StretchDetail() {
@@ -20,10 +21,13 @@ export default function StretchDetail() {
     if (s) document.title = `${s.name} · StretchMax`
   }, [s])
 
+  const frames = useMemo(() => (s ? demoFrames(s) : null), [s])
+  const walk = useWalkthrough(frames, s?.id ?? '')
+
   if (!s) return <NotFound />
 
   const home = REGION_BY_ID[s.regions[0]]
-  const diagrams = s.media === 'none' ? diagramSteps(s) : null
+  const diagrams = frames?.[0]?.source === 'diagram'
   const pool = STRETCHES.filter((o) => o.id !== s.id && o.kind === s.kind)
   const related = pool.filter((o) => o.regions[0] === s.regions[0])
     .concat(pool.filter((o) => o.regions[0] !== s.regions[0] && o.regions.some((r) => s.regions.includes(r))))
@@ -51,7 +55,7 @@ export default function StretchDetail() {
 
       <div className="detail">
         <section className={`detail-stage card tone-${home.tone}`} aria-label="Demonstration">
-          <StretchDemo s={s} eager />
+          <StretchDemo s={s} eager walk={walk} frames={frames} />
         </section>
 
         <div className="detail-info">
@@ -87,35 +91,8 @@ export default function StretchDetail() {
         <section className="card howto-steps" aria-labelledby="steps-h">
           <h2 id="steps-h">{diagrams ? 'Step by step' : 'How to do it'}</h2>
           {diagrams ? <ExperimentalNote /> : null}
-          {diagrams ? (
-            <ol className="diagram-steps">
-              {s.steps.map((step, i) => (
-                <li key={i} className="diagram-step">
-                  {diagrams[i] ? <img src={diagrams[i]} alt={`Step ${i + 1} diagram: ${step}`} loading="lazy" width={720} height={480} /> : null}
-                  <p>
-                    <span className="step-n" aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    <span>
-                      <strong className="diagram-step-h">Step {i + 1}</strong>
-                      {step}
-                    </span>
-                  </p>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <ol>
-              {s.steps.map((step, i) => (
-                <li key={i}>
-                  <span className="step-n" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ol>
-          )}
+          {frames ? <p className="howto-hint">Tap a step to see it in the demo.</p> : null}
+          <StepList s={s} frames={frames} walk={walk} />
           {s.tips?.length ? (
             <ul className="howto-tips">
               {s.tips.map((t) => (
