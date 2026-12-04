@@ -1,7 +1,6 @@
 import { NavLink, Link } from 'react-router-dom'
-import { BookOpen, CalendarCheck, Home, Moon, PersonStanding, Settings as Gear, Sun, UserRound, Zap } from 'lucide-react'
+import { BookOpen, CalendarCheck, Home, PersonStanding, Settings as Gear, UserRound } from 'lucide-react'
 import { Logo } from './Logo'
-import { useTheme } from '../lib/theme'
 import { displayName, useAuth } from '../lib/auth'
 
 export const NAV = [
@@ -13,7 +12,6 @@ export const NAV = [
 ]
 
 export function Header() {
-  const { isDark, toggle } = useTheme()
   const auth = useAuth()
   return (
     <header className="site-header">
@@ -28,10 +26,6 @@ export function Header() {
               {n.label}
             </NavLink>
           ))}
-          <NavLink to="/massage-gun" className="top-nav-link top-nav-wide">
-            <Zap size={18} aria-hidden="true" strokeWidth={2.5} />
-            Massage gun
-          </NavLink>
         </nav>
         {auth.status === 'signed-in' ? (
           <Link to="/me" className="header-avatar" aria-label={`Signed in as ${displayName(auth)}`} title={displayName(auth)}>
@@ -42,14 +36,6 @@ export function Header() {
             Sign in
           </Link>
         ) : null}
-        <button
-          type="button"
-          className="btn btn-icon theme-toggle"
-          onClick={toggle}
-          aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-        >
-          {isDark ? <Sun size={20} aria-hidden="true" strokeWidth={2.5} /> : <Moon size={20} aria-hidden="true" strokeWidth={2.5} />}
-        </button>
         <NavLink to="/settings" className="btn btn-icon settings-link" aria-label="Settings" title="Settings">
           <Gear size={20} aria-hidden="true" strokeWidth={2.5} />
         </NavLink>

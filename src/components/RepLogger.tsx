@@ -4,6 +4,7 @@ import type { Stretch } from '../data/stretches'
 import { activityStore } from '../lib/activity'
 import { cues, unlockAudio, useWakeLock } from '../lib/cues'
 import { HoldTimer, type HoldInfo } from './HoldTimer'
+import { QuickLog } from './QuickLog'
 import { setsIn, timedDose } from '../lib/dose'
 
 const REST_S = 5
@@ -172,8 +173,31 @@ export function RepLogger({ s, onDone, onStatus }: { s: Stretch; onDone?: () => 
   )
 }
 
-/** Picks the right tracker for a move. */
+/** Picks the right tracker for a move, plus a quick "already did it" log. */
 export function MoveTracker({ s, onDone, onStatus, autoStart }: { s: Stretch; onDone?: () => void; onStatus?: (info: HoldInfo) => void; autoStart?: boolean }) {
-  if (s.dose && setsIn(s.dose) > 1) return <RepLogger s={s} onDone={onDone} onStatus={onStatus} />
-  return <HoldTimer stretch={s} onDone={onDone} onStatus={onStatus} autoStart={autoStart} title={s.kind === 'exercise' ? 'Timer' : 'Hold timer'} />
+  // Bumped after a quick log in a session, so a running timer can't log the same move twice.
+  const [round, setRound] = useState(0)
+  const auto = autoStart && round === 0
+  const tracker =
+    s.dose && setsIn(s.dose) > 1 ? (
+      <RepLogger key={round} s={s} onDone={onDone} onStatus={onStatus} />
+    ) : (
+      <HoldTimer key={round} stretch={s} onDone={onDone} onStatus={onStatus} autoStart={auto} title={s.kind === 'exercise' ? 'Timer' : 'Hold timer'} />
+    )
+  return (
+    <div className="move-tracker">
+      {tracker}
+      <QuickLog
+        s={s}
+        onLogged={
+          onDone
+            ? () => {
+                setRound((r) => r + 1)
+                onDone()
+              }
+            : undefined
+        }
+      />
+    </div>
+  )
 }

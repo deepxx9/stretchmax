@@ -19,12 +19,15 @@ export interface ActivityEntry {
 export interface ActivityStore {
   all(): ActivityEntry[]
   add(entry: Omit<ActivityEntry, 'id' | 'at'>): ActivityEntry
+  /** Remove one entry (undo a mistaken log). */
+  remove(id: string): void
   clear(): void
   /** Replace the whole log (used when syncing with the cloud). */
   replace(entries: ActivityEntry[]): void
   subscribe(cb: () => void): () => void
   /** Optional hooks so a sync layer can mirror writes. */
   onAdd?: (entry: ActivityEntry) => void
+  onRemove?: (id: string) => void
   onClear?: () => void
 }
 
@@ -35,6 +38,7 @@ class LocalActivityStore implements ActivityStore {
   private cache: ActivityEntry[] | null = null
   private listeners = new Set<() => void>()
   onAdd?: (entry: ActivityEntry) => void
+  onRemove?: (id: string) => void
   onClear?: () => void
 
   constructor() {
@@ -70,6 +74,12 @@ class LocalActivityStore implements ActivityStore {
     this.persist()
     this.onAdd?.(full)
     return full
+  }
+
+  remove(id: string) {
+    this.cache = this.all().filter((e) => e.id !== id)
+    this.persist()
+    this.onRemove?.(id)
   }
 
   clear() {

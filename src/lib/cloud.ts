@@ -126,6 +126,9 @@ export function start() {
         if (error) patchAuth({ syncError: error.message })
       })
   }
+  activityStore.onRemove = (id) => {
+    if (currentUser) void supabase.from('holds').delete().eq('user_id', currentUser).eq('id', id)
+  }
   activityStore.onClear = () => {
     if (currentUser) void supabase.from('holds').delete().eq('user_id', currentUser)
   }

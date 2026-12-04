@@ -81,9 +81,6 @@
   border-color: var(--line);
   box-shadow: var(--shadow-xs);
 }
-.theme-toggle {
-  margin-left: auto;
-}
 .header-signin,
 .header-avatar {
   margin-left: auto;
@@ -91,10 +88,6 @@
 .header-signin {
   min-height: 44px;
   padding: 6px 14px;
-}
-.header-signin + .theme-toggle,
-.header-avatar + .theme-toggle {
-  margin-left: 0;
 }
 .header-avatar {
   display: grid;
@@ -115,14 +108,9 @@
   .top-nav {
     display: flex;
   }
-  .theme-toggle,
   .header-signin,
   .header-avatar {
     margin-left: var(--s2);
-  }
-  .header-signin + .theme-toggle,
-  .header-avatar + .theme-toggle {
-    margin-left: 0;
   }
 }
 
@@ -3009,8 +2997,12 @@ a.chip {
 }
 
 /* ─── Header settings link ─────────────────────────────────────────────── */
-.theme-toggle + .settings-link {
+.settings-link {
   margin-left: calc(var(--s2) - var(--s4));
+}
+.logo-link + .settings-link,
+.top-nav + .settings-link {
+  margin-left: auto;
 }
 .settings-link.active {
   --btn-bg: var(--accent);
@@ -3032,7 +3024,8 @@ a.chip {
     width: auto;
     padding: 6px 12px;
   }
-  .theme-toggle + .settings-link {
+  .header-signin + .settings-link,
+  .header-avatar + .settings-link {
     margin-left: calc(var(--s2) - var(--s3));
   }
 }
@@ -3505,7 +3498,8 @@ a.chip {
   .logo-word {
     font-size: 1.1rem;
   }
-  .theme-toggle + .settings-link {
+  .header-signin + .settings-link,
+  .header-avatar + .settings-link {
     margin-left: 0;
   }
 }
@@ -3517,19 +3511,6 @@ a.chip {
 .header-inner > .btn,
 .header-inner > .header-avatar {
   flex: none;
-}
-/* Small phones: light/dark lives one tap away under the gear (Settings). */
-@media (max-width: 420px) {
-  .header-inner > .theme-toggle {
-    display: none;
-  }
-  .header-inner > .settings-link {
-    margin-left: 0;
-  }
-  .header-inner > .logo-link + .settings-link,
-  .header-inner > .top-nav + .settings-link {
-    margin-left: auto;
-  }
 }
 /* demo labels follow the colour theme's highlight */
 .demo-step.tag.is-toned,
@@ -3981,4 +3962,55 @@ a.chip {
 :root[data-motion='reduce'] .demo-orbit,
 :root[data-motion='reduce'] .demo-cue.is-circle svg {
   animation: none;
+}
+
+/* ─── Quick log ("already did it?") ────────────────────────────────────── */
+.move-tracker {
+  display: grid;
+  gap: var(--s4);
+}
+.quicklog {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4);
+}
+.quicklog-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.quicklog-title {
+  font-size: 1.1rem;
+}
+.quicklog-sub,
+.quicklog-msg {
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+.quicklog-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+}
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.stepper-value {
+  min-width: 3ch;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+.quicklog-btn {
+  flex: 1 1 140px;
+  min-height: 44px;
+}
+.quicklog-msg .link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
