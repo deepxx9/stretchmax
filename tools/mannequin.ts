@@ -69,7 +69,7 @@ const C = {
   bed: 0xb8a1ff,
   ball: 0x5aa9f0,
   band: 0x3ddc97,
-  wall: 0xf1dcbc,
+  wall: 0xe4e1db,
 }
 
 const D2R = Math.PI / 180
@@ -225,12 +225,13 @@ export class Stage {
   extras = new THREE.Group()
 
   constructor(public width = 720, public height = 480) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true })
     this.renderer.setPixelRatio(1)
     this.renderer.setSize(width, height)
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
-    this.scene.background = new THREE.Color(C.bg)
+    // Transparent background: the site's themed stage colour shows through.
+    this.renderer.setClearColor(0x000000, 0)
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0xffe7c2, 1.6))
     const sun = new THREE.DirectionalLight(0xffffff, 1.6)
     sun.position.set(120, 300, 160)
@@ -239,13 +240,10 @@ export class Stage {
     Object.assign(sun.shadow.camera, { left: -250, right: 250, top: 250, bottom: -250, near: 1, far: 1000 })
     sun.shadow.radius = 6
     this.scene.add(sun)
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshToonMaterial({ color: C.floor }))
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.16 }))
     floor.rotation.x = -Math.PI / 2
     floor.receiveShadow = true
     this.scene.add(floor)
-    const grid = new THREE.GridHelper(4000, 100, 0xe9d3ae, 0xe9d3ae)
-    grid.position.y = 0.05
-    this.scene.add(grid)
     this.scene.add(this.man.root, this.extras)
     document.body.appendChild(this.renderer.domElement)
   }

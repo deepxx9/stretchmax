@@ -17,7 +17,9 @@
         var dark = s.mode === 'dark' || (s.mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
         r.setAttribute('data-scheme', dark ? 'dark' : 'light')
         if (ok(s.palette, ['emerald', 'gold', 'ocean', 'rose', 'violet', 'mono'])) r.setAttribute('data-palette', s.palette)
-        if (ok(s.style, ['rounded', 'minimal', 'glass'])) r.setAttribute('data-style', s.style)
+        // Ultra minimal is the default look (and replaces styles saved before settings v2).
+        var style = s.v >= 2 ? s.style : 'minimal'
+        if (ok(style, ['rounded', 'minimal', 'glass'])) r.setAttribute('data-style', style)
         if (ok(s.text, ['large', 'xl'])) r.setAttribute('data-text', s.text)
         if (s.reduceMotion === true) r.setAttribute('data-motion', 'reduce')
       } catch (e) {}

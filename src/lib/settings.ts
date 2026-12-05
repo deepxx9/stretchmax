@@ -35,7 +35,7 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   mode: 'system',
   palette: 'orange',
-  style: 'bold',
+  style: 'minimal',
   text: 'normal',
   autoplay: true,
   reduceMotion: false,
@@ -48,12 +48,17 @@ export const DEFAULTS: Settings = {
 
 export const MODES: Mode[] = ['light', 'dark', 'system']
 export const PALETTES: Palette[] = ['orange', 'emerald', 'gold', 'ocean', 'rose', 'violet', 'mono']
-export const STYLES: Style[] = ['bold', 'rounded', 'minimal', 'glass']
+export const STYLES: Style[] = ['minimal', 'bold', 'rounded', 'glass']
 export const TEXT_SIZES: TextSize[] = ['normal', 'large', 'xl']
 export const SOUNDS: Sound[] = ['off', 'beeps', 'voice']
 export const RESTS: RestSeconds[] = [5, 10, 15]
 
 const KEY = 'stretchmax:settings'
+/**
+ * Saved-settings version. v2 made Ultra minimal the default look: settings saved
+ * before that get the new default style once (their other choices are kept).
+ */
+const VERSION = 2
 /** Pre-settings key used by the old light/dark toggle. */
 const LEGACY_THEME_KEY = 'stretchmax:theme'
 
@@ -80,7 +85,11 @@ function sanitize(v: Partial<Record<keyof Settings, unknown>>): Settings {
 function read(): Settings {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return sanitize(JSON.parse(raw) as Partial<Settings>)
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<Settings> & { v?: number }
+      if (!saved.v || saved.v < VERSION) saved.style = DEFAULTS.style
+      return sanitize(saved)
+    }
     const legacy = localStorage.getItem(LEGACY_THEME_KEY)
     if (legacy === 'light' || legacy === 'dark') return { ...DEFAULTS, mode: legacy }
   } catch {
@@ -113,7 +122,7 @@ const listeners = new Set<() => void>()
 
 function persist() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(state))
+    localStorage.setItem(KEY, JSON.stringify({ ...state, v: VERSION }))
     localStorage.removeItem(LEGACY_THEME_KEY)
   } catch {
     /* ignore */

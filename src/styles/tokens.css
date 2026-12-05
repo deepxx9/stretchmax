@@ -38,6 +38,8 @@
   --soft-shadow: rgba(60, 38, 16, 0.14);
   --primary: var(--pal-primary, #ff6b35);
   --on-primary: var(--pal-on-primary, #111111);
+  /* wordmark poses: the accent, except where it would vanish against ink (mono) */
+  --wm-accent: var(--primary);
   /* secondary highlight: active nav, pressed chips, "next" markers (text on it = --on-block) */
   --accent: var(--pal-accent, var(--yellow));
   --danger: #e5383b;
@@ -166,6 +168,9 @@
   --pal-s2-d: #262626;
   --pal-stage-d: #212121;
 }
+:root[data-palette='mono'] {
+  --wm-accent: #8f8b84;
+}
 :root[data-palette='mono'][data-scheme='dark'] {
   --pal-primary: #f2efe9;
   --pal-on-primary: #111111;
@@ -220,13 +225,17 @@
   --press-shift: 0px;
   --lift: 0px;
   --lift-lg: 0px;
-  /* muted blocks */
-  --orange: #ffd9c9;
-  --yellow: #fff0b8;
-  --mint: #c9f2df;
-  --blue: #d3e6f8;
-  --pink: #ffd9e6;
-  --lilac: #e6ddff;
+  /* blocks go neutral: one accent colour (the palette's primary) does the talking */
+  --orange: #efeeea;
+  --yellow: #efeeea;
+  --mint: #efeeea;
+  --blue: #efeeea;
+  --pink: #efeeea;
+  --lilac: #efeeea;
+  --on-block: #111111;
+  --map-idle: #ecebe7;
+  --map-skin: #f5f4f1;
+  --map-base: #e3e1dc;
   --accent: color-mix(in srgb, var(--primary) 16%, #ffffff);
   --s5: 28px;
   --s6: 40px;
@@ -240,13 +249,16 @@
   --stage: #1a1a1a;
   --text-soft: #b3aea6;
   --line: rgba(244, 237, 224, 0.14);
-  --orange: #4a2a1e;
-  --yellow: #463b17;
-  --mint: #173d2c;
-  --blue: #1b3249;
-  --pink: #4a2232;
-  --lilac: #302a4d;
-  --on-block: #f4ede0;
+  --orange: #222222;
+  --yellow: #222222;
+  --mint: #222222;
+  --blue: #222222;
+  --pink: #222222;
+  --lilac: #222222;
+  --on-block: #f2efe9;
+  --map-idle: #2b2b2b;
+  --map-skin: #1f1f1f;
+  --map-base: #343434;
   --accent: color-mix(in srgb, var(--primary) 26%, #161616);
 }
 
