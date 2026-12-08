@@ -38,7 +38,7 @@
   --soft-shadow: rgba(60, 38, 16, 0.14);
   --primary: var(--pal-primary, #ff6b35);
   --on-primary: var(--pal-on-primary, #111111);
-  /* wordmark poses: the accent, except where it would vanish against ink (mono) */
+  /* logo accent: the primary, except where it would vanish against ink (mono) */
   --wm-accent: var(--primary);
   /* secondary highlight: active nav, pressed chips, "next" markers (text on it = --on-block) */
   --accent: var(--pal-accent, var(--yellow));
@@ -265,9 +265,12 @@
 /* Glass / Soft: frosted translucent panels over a soft colour wash. */
 :root[data-style='glass'] {
   --bg-grid: transparent;
-  --surface: rgba(255, 255, 255, 0.62);
-  --header-bg: rgba(255, 255, 255, 0.55);
-  --line: rgba(255, 255, 255, 0.85);
+  --surface: rgba(255, 255, 255, 0.56);
+  --header-bg: rgba(255, 255, 255, 0.5);
+  --line: rgba(255, 255, 255, 0.9);
+  /* top-edge light catch on frosted panels */
+  --glass-hi: rgba(255, 255, 255, 0.75);
+  --glass-sheen: rgba(255, 255, 255, 0.35);
   --bw: 1.5px;
   --bw-thin: 1px;
   --radius-sm: 10px;
@@ -286,10 +289,14 @@
   --lift-lg: -2px;
 }
 :root[data-style='glass'][data-scheme='dark'] {
-  --surface: rgba(38, 36, 34, 0.6);
-  --header-bg: rgba(18, 17, 16, 0.6);
-  --line: rgba(255, 255, 255, 0.14);
-  --soft-shadow: rgba(0, 0, 0, 0.45);
+  --bg: #0e0d12;
+  --surface: color-mix(in srgb, var(--primary) 7%, rgba(28, 27, 33, 0.52));
+  --surface-2: color-mix(in srgb, var(--primary) 10%, rgba(40, 38, 48, 0.6));
+  --header-bg: rgba(14, 13, 18, 0.55);
+  --line: rgba(255, 255, 255, 0.16);
+  --soft-shadow: rgba(0, 0, 0, 0.5);
+  --glass-hi: rgba(255, 255, 255, 0.1);
+  --glass-sheen: rgba(255, 255, 255, 0.05);
 }
 
 /* ─── Text size ───────────────────────────────────────────────────────── */

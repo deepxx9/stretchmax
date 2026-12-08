@@ -34,8 +34,8 @@ export interface Settings {
 
 export const DEFAULTS: Settings = {
   mode: 'system',
-  palette: 'orange',
-  style: 'minimal',
+  palette: 'violet',
+  style: 'glass',
   text: 'normal',
   autoplay: true,
   reduceMotion: false,
@@ -55,10 +55,11 @@ export const RESTS: RestSeconds[] = [5, 10, 15]
 
 const KEY = 'stretchmax:settings'
 /**
- * Saved-settings version. v2 made Ultra minimal the default look: settings saved
- * before that get the new default style once (their other choices are kept).
+ * Saved-settings version. v2 made Ultra minimal the default look; v3 made
+ * Violet + Glass the default. Settings saved before v3 get the new default
+ * style and colour once (their other choices are kept).
  */
-const VERSION = 2
+const VERSION = 3
 /** Pre-settings key used by the old light/dark toggle. */
 const LEGACY_THEME_KEY = 'stretchmax:theme'
 
@@ -87,7 +88,10 @@ function read(): Settings {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       const saved = JSON.parse(raw) as Partial<Settings> & { v?: number }
-      if (!saved.v || saved.v < VERSION) saved.style = DEFAULTS.style
+      if (!saved.v || saved.v < VERSION) {
+        saved.style = DEFAULTS.style
+        saved.palette = DEFAULTS.palette
+      }
       return sanitize(saved)
     }
     const legacy = localStorage.getItem(LEGACY_THEME_KEY)

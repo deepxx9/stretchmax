@@ -1,39 +1,52 @@
-/* ─── Logo (wordmark: T-pose, downward-dog A, star-stretch X) ──────────── */
+/* ─── Logo (star-stretch mark on an accent tile + plain type) ──────────── */
 .logo {
   display: inline-flex;
   align-items: center;
   color: var(--text);
 }
-.wordmark {
-  display: block;
-  height: 28px;
-  width: auto;
-  aspect-ratio: 174.2 / 28;
-  overflow: visible;
+/* Minimal logo: accent tile + plain lowercase type */
+.logo-min {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
-.logo-lg .wordmark {
-  height: 44px;
+.logo-min-tile {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 5px;
+  border-radius: 9px;
+  background: var(--primary);
+  color: var(--on-primary);
+  box-sizing: border-box;
 }
-.wm-stroke {
-  fill: none;
-  stroke-width: 4.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.logo-min-type {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.4rem;
+  line-height: 1;
+  letter-spacing: -0.045em;
 }
-.wm-ink {
-  stroke: currentColor;
+.logo-min-type b {
+  font-weight: 700;
+  color: var(--wm-accent);
 }
-.wm-pose {
-  stroke: var(--wm-accent);
+:root[data-scheme='light'] .logo-min-type b {
+  color: color-mix(in srgb, var(--wm-accent) 72%, var(--text));
 }
-.wm-head {
-  fill: var(--wm-accent);
+.logo-lg .logo-min-tile {
+  width: 48px;
+  height: 48px;
+  padding: 8px;
+  border-radius: 13px;
 }
-.wm-pill {
-  fill: currentColor;
+.logo-lg .logo-min-type {
+  font-size: 2.1rem;
 }
-.wm-knock {
-  stroke: var(--bg);
+@media (max-width: 400px) {
+  .site-header .logo-min-tile { width: 28px; height: 28px; padding: 4px; }
+  .site-header .logo-min-type { font-size: 1.2rem; }
 }
 .logo-link {
   text-decoration: none;
@@ -3488,17 +3501,9 @@ a.chip {
   .header-inner {
     gap: var(--s2);
   }
-  .site-header .wordmark {
-    height: 23px;
-  }
   .header-signin + .settings-link,
   .header-avatar + .settings-link {
     margin-left: 0;
-  }
-}
-@media (max-width: 340px) {
-  .site-header .wordmark {
-    height: 20px;
   }
 }
 .header-inner > .btn,

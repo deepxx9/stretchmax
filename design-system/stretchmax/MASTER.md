@@ -30,5 +30,11 @@ Global source of truth for every page. Derived with the **UI UX Pro Max** skill
 8. Demos are a guided walkthrough: every written step maps to a picture (`src/lib/stepFrames.ts` heuristic → `src/lib/walkthrough.ts`), with caption, Prev/Play/Next, a step bar and a synced step list (`StepList`). Cards/hero use the lightweight start↔end flip.
 
 ## Display settings (`/settings`, `src/lib/settings.ts`)
-Applied as attributes on `<html>` (inline script in `index.html` prevents a flash): `data-scheme` light|dark, `data-palette` (orange default · emerald · gold · ocean · rose · violet · mono), `data-style` (bold default · rounded · minimal · glass), `data-text` (large · xl → root font-size), `data-motion="reduce"`.
+Applied as attributes on `<html>` (inline script in `index.html` prevents a flash): `data-scheme` light|dark, `data-palette` (violet default · orange · emerald · gold · ocean · rose · mono), `data-style` (glass default · bold · rounded · minimal), `data-text` (large · xl → root font-size), `data-motion="reduce"`.
 Styles and palettes only override tokens in `tokens.css`. Components must use the shape tokens — `--line`, `--bw`/`--bw-thin`, `--radius-sm`/`--radius`/`--radius-lg`, `--shadow-xxs…--shadow-lg`, `--shadow-press`, `--press-shift`/`--lift` — and `--accent` (not `--yellow`) for highlights, so every style works.
+
+## Logo
+One logo, no alternatives: the star-stretch mark (head dot clearly above an X body) on a rounded `--primary` tile, then `stretch` + `max` (in `--wm-accent`) in Space Grotesk 700, lowercase. Favicon is the same mark on violet.
+
+## Glass (default style)
+Per UI UX Pro Max `glassmorphism`: backdrop blur 18px (keep within 10-20px) + saturate, translucent surfaces, 1px light border with a brighter top edge (light source), soft top sheen, vivid multi-colour wash behind. Text still meets 4.5:1.
