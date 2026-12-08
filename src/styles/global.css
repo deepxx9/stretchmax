@@ -339,8 +339,8 @@ main {
 :root[data-style='glass'] .card {
   background-image: linear-gradient(180deg, var(--glass-sheen), transparent 45%);
   border-top-color: var(--glass-hi);
-  -webkit-backdrop-filter: blur(22px) saturate(1.6);
-  backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
 }
 :root[data-style='glass'] .btn:not(.btn-primary) {
   border-top-color: var(--glass-hi);

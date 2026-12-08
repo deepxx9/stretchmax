@@ -15,7 +15,7 @@ import '/src/styles/components.css'
 import './video.css'
 import { BodyMap } from '/src/components/BodyMap'
 import { StretchRow } from '/src/components/StretchCard'
-import { Wordmark } from '/src/components/Logo'
+import { MinimalLogo } from '/src/components/Logo'
 import { STRETCH_BY_ID, STRETCHES, stretchesForRegion, MAIN_KINDS, photos } from '/src/data/stretches'
 import { REGION_BY_ID, REGIONS, type RegionId } from '/src/data/regions'
 import { regionCounts } from '/src/lib/counts'
@@ -285,7 +285,7 @@ function ScoreScene({ t }: { t: number }) {
 function Outro({ t }: { t: number }) {
   return (
     <div className="v-scene v-outro" style={sceneStyle(t, 17, 20.5)}>
-      <div style={pop(t, 17.05, 0.45)} className="v-wm"><Wordmark /></div>
+      <div style={pop(t, 17.05, 0.45)} className="v-wm logo-lg"><MinimalLogo /></div>
       <h1 className="hero-title v-outro-title">
         <span style={{ display: 'block', ...enter(t, 17.3) }}>Stretch more.</span>
         <span className="hero-hl" style={{ ...pop(t, 17.55, 0.4), transform: `${pop(t, 17.55, 0.4).transform} rotate(-1.5deg)` }}>Move better.</span>

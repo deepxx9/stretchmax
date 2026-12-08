@@ -11,14 +11,11 @@ export type Style = 'bold' | 'rounded' | 'minimal' | 'glass'
 export type TextSize = 'normal' | 'large' | 'xl'
 export type Sound = 'off' | 'beeps' | 'voice'
 export type RestSeconds = 5 | 10 | 15
-export type LogoStyle = 'minimal' | 'classic'
 
 export interface Settings {
   mode: Mode
   palette: Palette
   style: Style
-  /** Header/footer logo: clean mark + type, or the figure-letter wordmark. */
-  logo: LogoStyle
   text: TextSize
   /** Autoplay step-by-step demos. */
   autoplay: boolean
@@ -39,7 +36,6 @@ export const DEFAULTS: Settings = {
   mode: 'system',
   palette: 'violet',
   style: 'glass',
-  logo: 'minimal',
   text: 'normal',
   autoplay: true,
   reduceMotion: false,
@@ -53,7 +49,6 @@ export const DEFAULTS: Settings = {
 export const MODES: Mode[] = ['light', 'dark', 'system']
 export const PALETTES: Palette[] = ['orange', 'emerald', 'gold', 'ocean', 'rose', 'violet', 'mono']
 export const STYLES: Style[] = ['minimal', 'bold', 'rounded', 'glass']
-export const LOGOS: LogoStyle[] = ['minimal', 'classic']
 export const TEXT_SIZES: TextSize[] = ['normal', 'large', 'xl']
 export const SOUNDS: Sound[] = ['off', 'beeps', 'voice']
 export const RESTS: RestSeconds[] = [5, 10, 15]
@@ -76,7 +71,6 @@ function sanitize(v: Partial<Record<keyof Settings, unknown>>): Settings {
     mode: pick(v.mode, MODES, DEFAULTS.mode),
     palette: pick(v.palette, PALETTES, DEFAULTS.palette),
     style: pick(v.style, STYLES, DEFAULTS.style),
-    logo: pick(v.logo, LOGOS, DEFAULTS.logo),
     text: pick(v.text, TEXT_SIZES, DEFAULTS.text),
     autoplay: bool(v.autoplay, DEFAULTS.autoplay),
     reduceMotion: bool(v.reduceMotion, DEFAULTS.reduceMotion),
@@ -242,11 +236,6 @@ export const STYLE_INFO: Record<Style, { label: string; blurb: string }> = {
   rounded: { label: 'Rounded', blurb: 'Soft corners and gentle shadows.' },
   minimal: { label: 'Ultra minimal', blurb: 'Hairlines, calm colours, lots of space.' },
   glass: { label: 'Glass', blurb: 'Frosted panels over a soft colour wash.' },
-}
-
-export const LOGO_INFO: Record<LogoStyle, { label: string; blurb: string }> = {
-  minimal: { label: 'Minimal', blurb: 'A clean mark and plain type.' },
-  classic: { label: 'Classic', blurb: 'Letters that double as stretch poses.' },
 }
 
 export const TEXT_INFO: Record<TextSize, { label: string; scale: number }> = {

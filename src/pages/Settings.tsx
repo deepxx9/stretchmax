@@ -2,8 +2,6 @@ import { useEffect, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, Hand, Monitor, Moon, Play, RotateCcw, Smartphone, Sun, Vibrate, Volume2, VolumeX, Wind } from 'lucide-react'
 import {
-  LOGOS,
-  LOGO_INFO,
   MODES,
   MODE_INFO,
   PALETTES,
@@ -21,7 +19,6 @@ import {
   useTheme,
   type Style,
 } from '../lib/settings'
-import { MinimalLogo, Wordmark } from '../components/Logo'
 
 /** Per-style look for the little preview cards (mirrors the [data-style] token overrides). */
 const STYLE_PREVIEW: Record<Style, CSSProperties> = {
@@ -137,21 +134,6 @@ export default function Settings() {
                   </span>
                   <span className="set-option-label">{STYLE_INFO[st].label}</span>
                   <span className="set-option-blurb">{STYLE_INFO[st].blurb}</span>
-                </Option>
-              ))}
-            </div>
-          </section>
-
-          <section className="card set-section" aria-labelledby="logo-h">
-            <h2 id="logo-h">Logo</h2>
-            <div className="set-options is-2" role="radiogroup" aria-labelledby="logo-h">
-              {LOGOS.map((l) => (
-                <Option key={l} name="logo" checked={s.logo === l} onChange={() => update({ logo: l })}>
-                  <span className="set-logo-pv" aria-hidden="true">
-                    {l === 'classic' ? <Wordmark /> : <MinimalLogo />}
-                  </span>
-                  <span className="set-option-label">{LOGO_INFO[l].label}</span>
-                  <span className="set-option-blurb">{LOGO_INFO[l].blurb}</span>
                 </Option>
               ))}
             </div>

@@ -1,39 +1,8 @@
-/* ─── Logo (wordmark: T-pose, downward-dog A, star-stretch X) ──────────── */
+/* ─── Logo (star-stretch mark on an accent tile + plain type) ──────────── */
 .logo {
   display: inline-flex;
   align-items: center;
   color: var(--text);
-}
-.wordmark {
-  display: block;
-  height: 28px;
-  width: auto;
-  aspect-ratio: 174.2 / 28;
-  overflow: visible;
-}
-.logo-lg .wordmark {
-  height: 44px;
-}
-.wm-stroke {
-  fill: none;
-  stroke-width: 4.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.wm-ink {
-  stroke: currentColor;
-}
-.wm-pose {
-  stroke: var(--wm-accent);
-}
-.wm-head {
-  fill: var(--wm-accent);
-}
-.wm-pill {
-  fill: currentColor;
-}
-.wm-knock {
-  stroke: var(--bg);
 }
 /* Minimal logo: accent tile + plain lowercase type */
 .logo-min {
@@ -3302,23 +3271,6 @@ a.chip {
 }
 
 /* style preview: a mini card drawn with that style's shape */
-.set-logo-pv {
-  display: grid;
-  place-items: center;
-  height: 92px;
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  color: var(--text);
-}
-.set-logo-pv .logo-min {
-  zoom: 0.78;
-}
-.set-logo-pv .wordmark {
-  width: 100%;
-  max-width: 170px;
-  height: auto;
-}
 .set-style-pv {
   display: grid;
   place-items: center;
@@ -3549,17 +3501,9 @@ a.chip {
   .header-inner {
     gap: var(--s2);
   }
-  .site-header .wordmark {
-    height: 23px;
-  }
   .header-signin + .settings-link,
   .header-avatar + .settings-link {
     margin-left: 0;
-  }
-}
-@media (max-width: 340px) {
-  .site-header .wordmark {
-    height: 20px;
   }
 }
 .header-inner > .btn,
