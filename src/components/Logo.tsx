@@ -1,3 +1,5 @@
+import { useSettings } from '../lib/settings'
+
 /**
  * The StretchMax wordmark. Three letters double as stretch poses:
  *   T = a person in a T-pose, A = downward dog (hips up, hands and feet down,
@@ -37,10 +39,25 @@ export function LogoMark({ className }: { className?: string }) {
   )
 }
 
+/** Minimal logo: the star-stretch mark on an accent tile, then plain type. */
+export function MinimalLogo() {
+  return (
+    <span className="logo-min" aria-hidden="true">
+      <span className="logo-min-tile">
+        <LogoMark />
+      </span>
+      <span className="logo-min-type">
+        stretch<b>max</b>
+      </span>
+    </span>
+  )
+}
+
 export function Logo({ size = 'md' }: { size?: 'md' | 'lg' }) {
+  const [s] = useSettings()
   return (
     <span className={`logo logo-${size}`} role="img" aria-label="StretchMax">
-      <Wordmark />
+      {s.logo === 'classic' ? <Wordmark /> : <MinimalLogo />}
     </span>
   )
 }

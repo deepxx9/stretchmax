@@ -35,6 +35,50 @@
 .wm-knock {
   stroke: var(--bg);
 }
+/* Minimal logo: accent tile + plain lowercase type */
+.logo-min {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-min-tile {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 5px;
+  border-radius: 9px;
+  background: var(--primary);
+  color: var(--on-primary);
+  box-sizing: border-box;
+}
+.logo-min-type {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.4rem;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.logo-min-type b {
+  font-weight: 700;
+  color: var(--wm-accent);
+}
+:root[data-scheme='light'] .logo-min-type b {
+  color: color-mix(in srgb, var(--wm-accent) 72%, var(--text));
+}
+.logo-lg .logo-min-tile {
+  width: 48px;
+  height: 48px;
+  padding: 8px;
+  border-radius: 13px;
+}
+.logo-lg .logo-min-type {
+  font-size: 2.1rem;
+}
+@media (max-width: 400px) {
+  .site-header .logo-min-tile { width: 28px; height: 28px; padding: 4px; }
+  .site-header .logo-min-type { font-size: 1.2rem; }
+}
 .logo-link {
   text-decoration: none;
   border-radius: var(--radius);
@@ -3258,6 +3302,23 @@ a.chip {
 }
 
 /* style preview: a mini card drawn with that style's shape */
+.set-logo-pv {
+  display: grid;
+  place-items: center;
+  height: 92px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+}
+.set-logo-pv .logo-min {
+  zoom: 0.78;
+}
+.set-logo-pv .wordmark {
+  width: 100%;
+  max-width: 170px;
+  height: auto;
+}
 .set-style-pv {
   display: grid;
   place-items: center;
