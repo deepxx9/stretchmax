@@ -3,7 +3,7 @@ export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" width="100%" height="100%" className={className} aria-hidden="true" focusable="false">
       <path d="M8 13L24 29M24 13L8 29" fill="none" stroke="currentColor" strokeWidth="4.4" strokeLinecap="round" />
-      <circle cx="16" cy="5.4" r="3.2" fill="currentColor" />
+      <circle cx="16" cy="6.9" r="3.2" fill="currentColor" />
     </svg>
   )
 }
