@@ -4249,3 +4249,158 @@ img[src*='/diagrams/'] {
 :root[data-style='minimal'] .bm-label.is-on .bm-dot {
   fill: var(--primary);
 }
+
+/* ─── Home: start panel (do something now) ─────────────────────────────── */
+.start {
+  padding-top: var(--s6);
+  display: grid;
+  gap: var(--s4);
+}
+.start-title {
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.start-search {
+  display: flex;
+  gap: var(--s3);
+  align-items: stretch;
+}
+.start-search .search {
+  flex: 1;
+  min-width: 0;
+}
+.start-search .btn {
+  min-height: 56px;
+}
+.start-sub {
+  font-size: 1.35rem;
+  margin: var(--s3) 0 0;
+}
+.start-hint {
+  margin: calc(var(--s3) * -1) 0 0;
+  color: var(--text-soft);
+}
+.routine-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--s3);
+}
+.routine-tile,
+.continue-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: 84px;
+  padding: var(--s3) var(--s4);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  text-decoration: none;
+  transition: transform var(--t-press) var(--ease), box-shadow var(--t-press) var(--ease);
+}
+.routine-tile strong,
+.continue-tile strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.15;
+}
+.routine-tile small,
+.continue-tile small {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+.routine-meta {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.routine-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: var(--bw) solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+}
+.continue-go {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 var(--s4);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+}
+.routine-tile:hover,
+.continue-tile:hover {
+  transform: translate(var(--lift-lg), var(--lift-lg));
+  box-shadow: var(--shadow);
+}
+.routine-tile:active,
+.continue-tile:active {
+  transform: translate(var(--press-shift), var(--press-shift));
+  box-shadow: var(--shadow-press);
+}
+.start-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .routine-tile,
+  .continue-tile {
+    transition: none;
+  }
+}
+
+/* ─── Course page: today's session first ───────────────────────────────── */
+.today-session {
+  display: grid;
+  gap: var(--s3);
+}
+.today-session .btn-lg {
+  justify-self: start;
+}
+.plan-fold > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s4);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.plan-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.plan-fold > summary::after {
+  content: '+';
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+}
+.plan-fold[open] > summary::after {
+  content: '−';
+}
+.plan-fold > .phase-list {
+  padding: 0 var(--s4) var(--s4);
+}
