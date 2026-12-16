@@ -53,6 +53,7 @@ export default function CourseDetail() {
   const finished = next >= total
   const today = doneToday(e)
   const plan = dayPlan(c, Math.min(next, total - 1))
+  const todayMoves = sessionMoves(plan.phase.session)
 
   let dayCursor = 0
 
@@ -178,13 +179,56 @@ export default function CourseDetail() {
         </p>
       ) : null}
 
-      <section className="section" aria-labelledby="plan-h">
-        <div className="section-head">
-          <div>
-            <p className="eyebrow">The plan</p>
-            <h2 id="plan-h">Phase by phase</h2>
+      {!finished ? (
+        <section className="section" aria-labelledby="today-h">
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">{e ? (today ? 'Up next' : 'Today') : 'Day 1'}</p>
+              <h2 id="today-h">
+                Day {next + 1}: {todayMoves.length} moves, ~{c.minutes} min
+              </h2>
+            </div>
           </div>
-        </div>
+          <div className="today-session card strength">
+            <p className="strength-intro">{plan.phase.focus}</p>
+            <ol className="phase-moves">
+              {todayMoves.map(({ item, move }, k) => (
+                <li key={`${move.id}-${k}`}>
+                  <StretchRow s={move} />
+                  <p className="phase-dose">
+                    <strong>{item.dose ?? move.dose ?? `${move.hold}s${move.perSide ? ' each side' : ''}`}</strong>
+                    {item.cue ? <span> · {item.cue}</span> : null}
+                  </p>
+                </li>
+              ))}
+            </ol>
+            {e ? (
+              <Link to={`/courses/${c.id}/day/${next + 1}`} className="btn btn-primary btn-lg">
+                <Play size={20} aria-hidden="true" strokeWidth={2.5} /> Start day {next + 1}
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-primary btn-lg"
+                onClick={() => {
+                  courseStore.enroll(c.id)
+                  navigate(`/courses/${c.id}/day/1`)
+                }}
+              >
+                <Play size={20} aria-hidden="true" strokeWidth={2.5} /> Commit &amp; start day 1
+              </button>
+            )}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="section" aria-labelledby="plan-h">
+        <details className="plan-fold card">
+          <summary id="plan-h">
+            <span>
+              Full plan: {c.phases.length} phases, {total} days
+            </span>
+          </summary>
         <div className="phase-list">
           {c.phases.map((p, i) => {
             const from = dayCursor + 1
@@ -217,6 +261,7 @@ export default function CourseDetail() {
             )
           })}
         </div>
+        </details>
       </section>
 
       {c.strength ? (
