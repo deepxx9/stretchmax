@@ -24,12 +24,12 @@ function ContinueCourse() {
   return (
     <Link to={`/courses/${c.id}/day/${day + 1}`} className={`continue-tile card block-toned tone-${c.tone}`}>
       <span>
-        <small>{doneToday(e) ? 'Done for today · keep going?' : 'Continue your course'}</small>
+        <small>Continue your course</small>
         <strong>
           {c.title}: Day {day + 1}
         </strong>
         <small>
-          {moves} moves · ~{c.minutes} min
+          {moves} moves · ~{c.minutes} min{doneToday(e) ? ' · today’s already done ✓' : ''}
         </small>
       </span>
       <span className="continue-go">
